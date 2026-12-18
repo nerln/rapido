@@ -1,4 +1,29 @@
-# Rapido · Reader V3 on Mac in 43 seconds vs 93 with Villa
+# Rapido · preview depth changes on Herculaneum scrolls
+
+Brush a local depth change, inspect the updated Reader V3 ink map and undo it. Once the first map was ready, median engine time per simulated depth edit was **0.74 s on PHerc0841 and 0.57 s on PHerc0814** on one Apple M4.
+
+[Open the editor locally](LIVE.md#open-the-editor) · [Download all 60 comparisons](figures/live/gallery.html) · [Inspect the measurements](LIVE.md#what-we-measured)
+
+![Rapido Live on PHerc0841-w00. Gold marks changed predictions around a depth edit.](figures/live/editor.jpg)
+
+*An editor demonstration on PHerc0841-w00, separate from the timed workload. Gold marks every changed pixel, including differences of a single gray level.*
+
+| Apple M4 | First map | Median edit | Slowest edit | Sum of 30 edits | One uncached final blend |
+|---|---:|---:|---:|---:|---:|
+| PHerc0841-w00 | 72.3 s | 0.74 s | 2.338 s | 25.7 s | 54.1 s |
+| PHerc0814-212701 | 64.1 s | 0.57 s | 1.005 s | 17.6 s | 75.0 s |
+
+Across all 30 edits, Live needed 187 model calls on the first scroll and 177 on the second. A single complete pass needed 453 and 595 respectively. In a summary calculated after the test, **the 30 edits together took less engine time than one uncached blend on each surface**. The pre-set timing criteria used the median and p95. Browser display and export take additional time.
+
+All 60 updates matched a full-grid reference pixel for pixel. On each surface the first 29 checks used a separate prediction cache and the last used an uncached full blend. Three edits landed on empty areas. All six undos restored exact state without another model call.
+
+The [offline gallery](figures/live/gallery.html) compares the original and final maps at every site. [Two side-by-side examples](LIVE.md) show how the same brush setting affects different scrolls. A shift in sampling depth can change predictions well beyond the painted area. We measured speed and agreement on the sampled layers. Whether the text is easier to read remains untested.
+
+Live keeps a 267–351 MB prediction cache in RAM on these inputs. The benchmark process peaked at 1.28–2.24 GB RSS before the reference checks. For changes already rendered to a new Zarr, **Refresh** works from the previous TIFF and a small file of hashes.
+
+## Initial map and file-based updates
+
+The earlier measurements below ran in separate processes with different workloads. On PHerc0841 the earlier full reruns took 42–45 seconds, faster than the final 54.1-second blend in the Live test. We did not isolate the cause. The comparison above uses only the times from the Live test.
 
 On one Apple M4, Rapido mapped PHerc0841-w00 **2.2× faster than Villa**. After a simulated 80 × 80 pixel depth edit, it updated the entire map in **5.0 seconds**.
 
@@ -66,6 +91,8 @@ python -m rapido.verify_edits edit-replay
 [Edit workflow and comparisons](REFRESH.md) · [Protocol](protocol-refresh.json) · [Full results](evidence/refresh/score.json)
 
 ## Scope and prior work
+
+[Depth Offset Editor](https://github.com/sgoutteb/depth-offset-editor) already lets a segmenter choose local depths and export a modified surface. [Live](LIVE.md#scope-and-related-work) resamples an existing volume and updates predictions throughout the affected windows. It leaves the mesh unchanged.
 
 Each of the four cases in the two-surface test ran once per method with process startup included. All four methods use the same Metal kernels and Reader V3 weights. Rendering the edited Zarr is separate. Large changes can erase the speed gain. We measured output agreement and speed. We did not test ink accuracy.
 

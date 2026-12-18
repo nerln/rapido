@@ -1,0 +1,654 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rapido · Depth preview</title>
+<style>
+:root{--paper:#f6f3ec;--card:#fbf9f4;--rule:#dcd5c8;--ink:#26292b;--mute:#6c6a64;--teal:#0f5e63;--teal2:#e1ecea;--amber:#d38b1c;--red:#a8322a;--tray:#15171a;font:13px/1.35 -apple-system,BlinkMacSystemFont,"Helvetica Neue",Segoe UI,Arial,sans-serif;color:var(--ink);background:var(--paper)}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{display:grid;grid-template-rows:52px auto minmax(0,1fr);height:100vh;min-height:560px}
+button,input,a.btn{font:inherit;color:inherit}
+kbd{font:10px/1 ui-monospace,Menlo,monospace;color:var(--mute);border:1px solid var(--rule);border-radius:3px;padding:2px 3px;margin-left:6px;background:var(--card)}
+.i{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.num{font-variant-numeric:tabular-nums;font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+.top{display:flex;align-items:center;gap:18px;padding:0 16px;border-bottom:1px solid var(--rule);background:var(--card)}
+.brand{display:flex;align-items:center;gap:8px;font-weight:600;letter-spacing:.01em}
+.brand .i{width:22px;height:22px;color:var(--teal)}
+.brand .sep{color:var(--rule);font-weight:400}
+.brand .sub{font-weight:500;color:var(--mute)}
+.dataset{display:flex;gap:8px;align-items:baseline;min-width:0;padding-left:18px;border-left:1px solid var(--rule)}
+.lbl{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--mute)}
+#datasetName{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:320px}
+.dim{color:var(--mute)}
+.spacer{flex:1}
+.chip{display:inline-flex;align-items:center;gap:7px;padding:4px 10px;border:1px solid var(--rule);border-radius:999px;font-size:12px;font-weight:500;background:#fff}
+.chip i{width:7px;height:7px;border-radius:50%;background:var(--mute)}
+.chip[data-tone=ready] i{background:var(--teal)}
+.chip[data-tone=busy] i,.chip[data-tone=loading] i{background:var(--amber);animation:pulse 1s infinite alternate}
+.chip[data-tone=error]{color:var(--red);border-color:#e3b9b4}.chip[data-tone=error] i{background:var(--red)}
+@keyframes pulse{to{opacity:.3}}
+.error{display:flex;align-items:center;gap:10px;padding:7px 16px;background:#f8e6e2;color:var(--red);border-bottom:1px solid #e3b9b4;font-weight:500}
+.error[hidden]{display:none}
+.error span{flex:1}
+.error button{background:#fff;border:1px solid #e3b9b4;border-radius:5px;padding:3px 9px;cursor:pointer}
+main{display:grid;grid-template-columns:minmax(0,1fr) 296px;min-height:0}
+.stage{display:grid;grid-template-rows:44px minmax(0,1fr) 30px;min-width:0;min-height:0;border-right:1px solid var(--rule)}
+.bar{display:flex;align-items:center;gap:12px;padding:0 12px;min-width:0;white-space:nowrap}
+.viewbar{border-bottom:1px solid var(--rule)}
+.foot{border-top:1px solid var(--rule);color:var(--mute);font-size:12px;overflow:hidden}
+#hint{overflow:hidden;text-overflow:ellipsis}
+#hint.flash{color:var(--amber);font-weight:600}
+.seg{display:inline-flex;border:1px solid var(--rule);border-radius:7px;background:#fff;padding:2px;gap:2px}
+.seg button{border:0;background:none;border-radius:5px;padding:5px 11px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;font-weight:500}
+.seg button:hover{background:var(--paper)}
+.seg button[aria-checked=true]{background:var(--teal);color:#fff}
+.seg button[aria-checked=true] kbd{color:#cfe3e1;border-color:#3d7f83;background:transparent}
+.views button{padding:6px 14px;font-size:13.5px}
+.toggle,.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;border:1px solid var(--rule);background:#fff;border-radius:7px;padding:6px 11px;cursor:pointer;text-decoration:none;font-weight:500}
+.toggle:hover,.btn:hover{border-color:#bdb4a4}
+.toggle .sw{width:12px;height:12px;border-radius:3px;border:1.5px solid var(--amber)}
+.toggle[aria-pressed=true]{border-color:var(--amber);background:#fbf1df}
+.toggle[aria-pressed=true] .sw{background:var(--amber)}
+.goldHint{color:var(--mute);font-size:12px;overflow:hidden;text-overflow:ellipsis}
+.btn.primary{background:var(--teal);border-color:var(--teal);color:#fff}
+.btn[disabled],.btn[aria-disabled=true]{opacity:.42;pointer-events:none}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(--amber);outline-offset:1px}
+.tray{position:relative;background:var(--tray);min-height:0;overflow:hidden}
+#view{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:crosshair}
+#view.pan{cursor:grab}#view.panning{cursor:grabbing}
+.inspector{overflow:auto;background:var(--card);min-height:0}
+.sec{padding:12px 16px;border-bottom:1px solid var(--rule)}
+.sec h2{margin:0 0 8px;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:var(--mute);display:flex;justify-content:space-between;align-items:baseline}
+.sec h2 b{font-size:13px;color:var(--ink);letter-spacing:0;text-transform:none}
+.tools{display:grid;grid-template-columns:1fr 1fr}
+.tools button{justify-content:center}
+.deltas{display:grid;grid-template-columns:repeat(10,1fr);gap:2px}
+.deltas button{border:1px solid var(--rule);background:#fff;border-radius:4px;padding:5px 0;cursor:pointer;font-size:12px}
+.deltas button.neg{color:#4a5a78}
+.deltas button[aria-checked=true]{background:var(--teal);border-color:var(--teal);color:#fff}
+.note{margin:7px 0 0;font-size:11.5px;color:var(--mute)}
+.radius{display:flex;gap:10px;align-items:center}
+.radius input[type=range]{flex:1;accent-color:var(--teal)}
+.radius input[type=number]{width:62px;border:1px solid var(--rule);border-radius:5px;padding:4px 6px;background:#fff;text-align:right}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.actions .wide{grid-column:1/3}
+dl{display:grid;grid-template-columns:1fr auto;margin:0;row-gap:5px}
+dt{color:var(--mute)}dd{margin:0;text-align:right}
+.small{font-size:11.5px;color:var(--mute);margin-top:8px}
+.explain{font-size:11.5px;color:var(--mute);display:flex;gap:8px}
+.explain .i{color:var(--teal);margin-top:1px}
+@media (max-width:860px){body{height:auto}main{grid-template-columns:1fr}.stage{height:72vh;border-right:0}.goldHint{display:none}}
+@media (max-height:700px){.sec{padding:9px 16px}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M6 9c4-2 8 2 12 0M6 13c4-2 8 2 12 0M6 17c4-2 8 2 12 0" stroke="#d38b1c"/></svg>Rapido<span class="sep">/</span><span class="sub">Depth preview</span></div>
+  <div class="dataset"><span class="lbl">Dataset</span><span id="datasetName">—</span><span class="dim num" id="datasetDims"></span></div>
+  <span class="spacer"></span>
+  <span class="lbl">Revision</span><b class="num" id="revisionLabel">—</b>
+  <span id="statusChip" class="chip" data-tone="loading" role="status" aria-live="polite"><i></i><span id="statusText">Connecting</span></span>
+</header>
+
+<div id="errorRegion" class="error" role="alert" hidden>
+  <svg class="i" viewBox="0 0 16 16"><path d="M8 2 14.5 13.5h-13zM8 6.5V10M8 12v.1"/></svg>
+  <span id="errorText"></span>
+  <button id="reloadStateBtn" type="button">Reload state</button>
+  <button id="dismissErrorBtn" type="button" aria-label="Dismiss error">Dismiss</button>
+</div>
+
+<main>
+  <section class="stage">
+    <div class="bar viewbar">
+      <div class="seg views" role="radiogroup" aria-label="Displayed image">
+        <button type="button" role="radio" data-view="original">Original<kbd>1</kbd></button>
+        <button type="button" role="radio" data-view="map">Updated<kbd>2</kbd></button>
+        <button type="button" role="radio" data-view="ct">CT z14<kbd>3</kbd></button>
+      </div>
+      <button type="button" id="goldToggle" class="toggle" aria-pressed="true"><span class="sw"></span>Gold changes<kbd>G</kbd></button>
+      <span class="goldHint">Gold = all pixels changed vs last map</span>
+      <span class="spacer"></span>
+      <span class="num dim" id="zoomLabel">—</span>
+      <button type="button" id="fitBtn" class="btn"><svg class="i" viewBox="0 0 16 16"><path d="M2 5.5V2h3.5M10.5 2H14v3.5M14 10.5V14h-3.5M5.5 14H2v-3.5"/></svg>Fit<kbd>F</kbd></button>
+    </div>
+    <div class="tray" id="tray"><canvas id="view" aria-label="Image view. Click to stamp the brush."></canvas></div>
+    <div class="bar foot"><span id="hint">Click to stamp once · Space-drag or Pan to move · Wheel zooms at pointer · ⌘/Ctrl-Z undo</span><span class="spacer"></span><span class="num" id="cursorReadout"></span></div>
+  </section>
+
+  <aside class="inspector" aria-label="Inspector">
+    <div class="sec">
+      <h2>Tool</h2>
+      <div class="seg tools" role="radiogroup" aria-label="Tool">
+        <button type="button" role="radio" data-mode="pan"><svg class="i" viewBox="0 0 16 16"><path d="M8 1.5v13M1.5 8h13M6 3.5l2-2 2 2M6 12.5l2 2 2-2M3.5 6l-2 2 2 2M12.5 6l2 2-2 2"/></svg>Pan<kbd>H</kbd></button>
+        <button type="button" role="radio" data-mode="brush"><svg class="i" viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.5"/><path d="M8 7v2M7 8h2"/></svg>Brush<kbd>B</kbd></button>
+      </div>
+    </div>
+    <div class="sec">
+      <h2>Depth change <b class="num" id="deltaLabel">+2 layers</b></h2>
+      <div class="deltas" id="deltaButtons" role="radiogroup" aria-label="Signed layer change"></div>
+      <p class="note">Total range ±5 layers · <kbd>-</kbd><kbd>=</kbd> step</p>
+    </div>
+    <div class="sec">
+      <h2>Radius <b class="num" id="radiusLabel">56 px</b></h2>
+      <div class="radius">
+        <input type="range" id="radiusRange" min="4" max="192" step="1" value="56" aria-label="Brush radius">
+        <input type="number" id="radiusInput" min="4" max="192" step="1" value="56" class="num" aria-label="Brush radius in pixels">
+      </div>
+      <p class="note">4–192 px in image space · <kbd>[</kbd><kbd>]</kbd> resize</p>
+    </div>
+    <div class="sec">
+      <h2>Actions</h2>
+      <div class="actions">
+        <button type="button" id="undoBtn" class="btn wide"><svg class="i" viewBox="0 0 16 16"><path d="M5 3.5 2 6.5l3 3M2 6.5h7.5a3.5 3.5 0 0 1 0 7H6"/></svg>Undo<kbd>⌘Z</kbd></button>
+        <a id="saveTiffBtn" class="btn primary" download aria-disabled="true"><svg class="i" viewBox="0 0 16 16"><path d="M8 2v8M4.5 7 8 10.5 11.5 7M2.5 13.5h11"/></svg>Save TIFF</a>
+        <a id="saveOffsetsBtn" class="btn" download aria-disabled="true"><svg class="i" viewBox="0 0 16 16"><path d="M8 2v8M4.5 7 8 10.5 11.5 7M2.5 13.5h11"/></svg>Save offsets</a>
+      </div>
+      <div class="small" id="undoDepthLabel">Undo depth —</div>
+    </div>
+    <div class="sec">
+      <h2>Last change</h2>
+      <dl class="num">
+        <dt>Engine time</dt><dd id="mSeconds">—</dd>
+        <dt>Model tiles</dt><dd id="mCalls">—</dd>
+        <dt>Changed pixels</dt><dd id="mChanged">—</dd>
+        <dt title="Output changes outside the pixels with changed sampling depth">Outside edit</dt><dd id="mOutside">—</dd>
+      </dl>
+      <div class="small num" id="memoryLabel"></div>
+    </div>
+    <div class="sec explain">
+      <svg class="i" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6"/><path d="M8 7.5v3.5M8 5v.1"/></svg>
+      <span>Shifts the sampling depth of the rendered input surface (±5 layers). Not a physical mesh edit.</span>
+    </div>
+  </aside>
+</main>
+
+<script>
+"use strict";
+(() => {
+const $ = id => document.getElementById(id);
+const DELTA_MIN = -5, DELTA_MAX = 5, RADIUS_MIN = 4, RADIUS_MAX = 192;
+const ZOOM_MAX = 32;
+const LAYER_LABELS = { original: "Original", map: "Updated", ct: "CT z14", changes: "Gold changes" };
+const TRAY_COLOR = "#15171a", AMBER = "#e39a2a", TEAL = "#3fa3a8";
+
+const app = { state: null, revision: null, busy: false, mode: "brush", view: "map", gold: true,
+  delta: 2, radius: 56, spaceHeld: false, pendingStamp: null, everFitted: false };
+const camera = { scale: 1, x: 0, y: 0, followFit: true };
+const pointer = { inside: false, sx: 0, sy: 0 };
+let drag = null, renderQueued = false, hintTimer = 0;
+
+const layers = {};
+for (const key of Object.keys(LAYER_LABELS)) {
+  layers[key] = { canvas: document.createElement("canvas"), ready: false, loading: false, rev: null, seq: 0 };
+}
+
+const canvas = $("view"), ctx = canvas.getContext("2d"), tray = $("tray");
+
+/* ---------- pure helpers (testable) ---------- */
+function clamp(v, lo, hi) { return Math.min(hi, Math.max(lo, v)); }
+function clampRadius(r) { r = Math.round(Number(r)); return Number.isFinite(r) ? clamp(r, RADIUS_MIN, RADIUS_MAX) : RADIUS_MIN; }
+function stepDelta(delta, direction) {
+  let next = delta + direction;
+  if (next === 0) next += direction;
+  return clamp(next, DELTA_MIN, DELTA_MAX);
+}
+function isValidDelta(d) { return Number.isInteger(d) && d !== 0 && d >= DELTA_MIN && d <= DELTA_MAX; }
+function formatSigned(d) { return (d > 0 ? "+" : "−") + Math.abs(d); }
+function formatInt(n) { return Number.isFinite(n) ? Math.round(n).toLocaleString("en-US") : "—"; }
+function formatSeconds(s) { return Number.isFinite(s) ? s.toFixed(2) + " s" : "—"; }
+function formatBytes(b) {
+  if (!Number.isFinite(b)) return "—";
+  const units = ["B", "KiB", "MiB", "GiB"]; let i = 0;
+  while (b >= 1024 && i < units.length - 1) { b /= 1024; i++; }
+  return (i ? b.toFixed(1) : b) + " " + units[i];
+}
+function screenToImage(sx, sy, cam = camera) { return { x: (sx - cam.x) / cam.scale, y: (sy - cam.y) / cam.scale }; }
+function imageToScreen(ix, iy, cam = camera) { return { x: cam.x + ix * cam.scale, y: cam.y + iy * cam.scale }; }
+function stampPayload(rev, ix, iy, radius, delta) {
+  return { rev, y: Math.floor(iy), x: Math.floor(ix), radius: clampRadius(radius), delta };
+}
+function isInsideImage(ix, iy, w, h) { return ix >= 0 && iy >= 0 && ix < w && iy < h; }
+function computeFit(viewW, viewH, imgW, imgH, margin = 16) {
+  const scale = Math.max(1e-4, Math.min((viewW - 2 * margin) / imgW, (viewH - 2 * margin) / imgH));
+  return { scale, x: (viewW - imgW * scale) / 2, y: (viewH - imgH * scale) / 2 };
+}
+function isValidBox(b) { return Array.isArray(b) && b.length === 4 && b.every(Number.isFinite) && b[2] > b[0] && b[3] > b[1]; }
+
+/* ---------- network ---------- */
+async function readJson(response) {
+  let data = null;
+  try { data = await response.json(); } catch (_) { /* non-JSON body */ }
+  if (!response.ok) {
+    const err = new Error((data && data.error) || `HTTP ${response.status} ${response.statusText}`.trim());
+    err.status = response.status;
+    throw err;
+  }
+  if (!data || typeof data !== "object") throw new Error("Malformed JSON response");
+  return data;
+}
+async function getState() { return readJson(await fetch("./state", { cache: "no-store" })); }
+async function postJson(path, body) {
+  return readJson(await fetch(path, { method: "POST", cache: "no-store",
+    headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }));
+}
+
+async function refreshState(forceImages = false) {
+  try {
+    await applyState(await getState(), forceImages);
+    return true;
+  } catch (err) {
+    showError(`Could not read state: ${err.message}`);
+    updateStatus();
+    return false;
+  }
+}
+
+async function sendBrush(ix, iy) {
+  if (app.busy || !app.state) return;
+  const body = stampPayload(app.revision, ix, iy, app.radius, app.delta);
+  if (!isValidDelta(body.delta)) return;
+  app.pendingStamp = { x: body.x + 0.5, y: body.y + 0.5, r: body.radius };
+  await runRequest("./brush", body, `Stamp ${formatSigned(body.delta)} r${body.radius} at (${body.x}, ${body.y})`);
+}
+async function sendUndo() {
+  if (app.busy || !app.state || !(app.state.undo_depth > 0)) return;
+  await runRequest("./undo", { rev: app.revision }, "Undo");
+}
+async function runRequest(path, body, label) {
+  setBusy(true);
+  try {
+    const state = await postJson(path, body);
+    hideError();
+    await applyState(state);
+    flashHint(`${label} → revision ${state.revision}`);
+  } catch (err) {
+    if (err.status === 409) {
+      showError(`Stale revision (${err.message}). The edit was skipped. Check the current map and try again.`);
+      await refreshState();
+    } else {
+      showError(`${label} failed: ${err.message}`);
+    }
+  } finally {
+    app.pendingStamp = null;
+    setBusy(false);
+  }
+}
+
+/* ---------- images (offscreen copies, race-safe) ---------- */
+function layerUrl(key, rev) { return key === "original" ? "./original.png" : `./${key}.png?v=${encodeURIComponent(rev)}`; }
+
+async function loadLayer(key, rev, patch = null) {
+  const layer = layers[key], token = ++layer.seq;
+  layer.loading = true; updateStatus();
+  try {
+    const img = new Image();
+    img.decoding = "async";
+    img.src = layerUrl(key, rev) + (patch ? "&patch=1" : "");
+    await img.decode();
+    if (token !== layer.seq) return;
+    const c = layer.canvas;
+    const { width, height } = app.state;
+    const [y0, x0, y1, x1] = patch || [0, 0, height, width];
+    if (img.naturalWidth !== x1-x0 || img.naturalHeight !== y1-y0) {
+      throw new Error("Unexpected image size");
+    }
+    if (c.width !== width || c.height !== height) {
+      c.width = width;
+      c.height = height;
+    }
+    const cctx = c.getContext("2d");
+    if (key === "changes") cctx.clearRect(0, 0, width, height);
+    cctx.drawImage(img, x0, y0);
+    layer.ready = true; layer.rev = rev;
+  } catch (err) {
+    if (token === layer.seq) {
+      layer.ready = false;
+      showError("Could not load " + LAYER_LABELS[key] + " image. Reload to get the current map.");
+    }
+  } finally {
+    if (token === layer.seq) { layer.loading = false; updateStatus(); requestRender(); }
+  }
+}
+
+async function applyState(state, forceImages = false) {
+  const pending = [];
+  if (!Number.isFinite(state.revision) || !(state.width > 0) || !(state.height > 0)) {
+    showError("State response is missing revision or size."); return;
+  }
+  const revisionChanged = state.revision !== app.revision;
+  const sizeChanged = !app.state || app.state.width !== state.width || app.state.height !== state.height;
+  app.state = state; app.revision = state.revision;
+  if (forceImages || (!layers.original.ready && !layers.original.loading)) pending.push(loadLayer("original", state.revision));
+  if (revisionChanged || forceImages) {
+    for (const key of ["map", "ct", "changes"]) {
+      // Only patch a known immediate predecessor. A missed revision needs a fresh image.
+      const layer = layers[key];
+      const patch = !forceImages && !sizeChanged && layer.ready &&
+        layer.rev === state.revision - 1 && isValidBox(state.last_box);
+      pending.push(loadLayer(key, state.revision, patch ? state.last_box : null));
+    }
+  }
+  if (sizeChanged || !app.everFitted) { fitView(); app.everFitted = true; }
+  updateUi();
+  requestRender();
+  await Promise.all(pending);
+}
+
+/* ---------- UI state ---------- */
+function setBusy(b) { app.busy = b; updateUi(); requestRender(); }
+
+function updateStatus() {
+  const chip = $("statusChip"), text = $("statusText");
+  const loadingNames = Object.keys(layers).filter(k => layers[k].loading).map(k => LAYER_LABELS[k]);
+  let tone, label;
+  if (app.busy) { tone = "busy"; label = loadingNames.length ? "Loading changes" : "Running model"; }
+  else if (!app.state) { tone = $("errorRegion").hidden ? "loading" : "error"; label = tone === "error" ? "Unavailable" : "Connecting"; }
+  else if (!$("errorRegion").hidden) { tone = "error"; label = "Check view"; }
+  else if (loadingNames.length) { tone = "loading"; label = "Loading " + loadingNames.join(", "); }
+  else { tone = "ready"; label = "Ready"; }
+  chip.dataset.tone = tone; text.textContent = label;
+}
+
+function setDownload(el, path) {
+  const enabled = !!app.state && !app.busy;
+  el.setAttribute("aria-disabled", String(!enabled));
+  if (enabled) el.href = `${path}?v=${encodeURIComponent(app.revision)}`; else el.removeAttribute("href");
+}
+
+function updateUi() {
+  const s = app.state;
+  $("datasetName").textContent = s ? String(s.name ?? "—") : "—";
+  $("datasetName").title = s ? String(s.name ?? "") : "";
+  $("datasetDims").textContent = s ? `${formatInt(s.width)} × ${formatInt(s.height)} px` : "";
+  $("revisionLabel").textContent = s ? String(s.revision) : "—";
+  $("mSeconds").textContent = s ? formatSeconds(s.seconds) : "—";
+  $("mCalls").textContent = s ? formatInt(s.calls) : "—";
+  $("mChanged").textContent = s ? formatInt(s.changed_pixels) : "—";
+  $("mOutside").textContent = s ? formatInt(s.outside_pixels) : "—";
+  $("memoryLabel").textContent = s ? `Cache ${formatBytes(s.cache_bytes)} · History ${formatBytes(s.history_bytes)}` : "";
+  $("undoDepthLabel").textContent = `Undo depth ${s ? formatInt(s.undo_depth) : "—"}`;
+  $("undoBtn").disabled = !s || app.busy || !(s.undo_depth > 0);
+  setDownload($("saveTiffBtn"), "./export.tif");
+  setDownload($("saveOffsetsBtn"), "./offsets.png");
+  document.querySelectorAll("[data-view]").forEach(b => b.setAttribute("aria-checked", String(b.dataset.view === app.view)));
+  document.querySelectorAll("[data-mode]").forEach(b => b.setAttribute("aria-checked", String(b.dataset.mode === app.mode)));
+  document.querySelectorAll("[data-delta]").forEach(b => b.setAttribute("aria-checked", String(Number(b.dataset.delta) === app.delta)));
+  $("goldToggle").setAttribute("aria-pressed", String(app.gold));
+  $("deltaLabel").textContent = `${formatSigned(app.delta)} layer${Math.abs(app.delta) === 1 ? "" : "s"}`;
+  $("radiusLabel").textContent = `${app.radius} px`;
+  $("radiusRange").value = app.radius;
+  if (document.activeElement !== $("radiusInput")) $("radiusInput").value = app.radius;
+  updateCursorClass();
+  updateStatus();
+}
+
+function updateCursorClass() {
+  const panMode = app.mode === "pan" || app.spaceHeld;
+  canvas.classList.toggle("pan", panMode);
+  canvas.classList.toggle("panning", !!(drag && drag.panning));
+}
+
+function showError(msg) { $("errorText").textContent = msg; $("errorRegion").hidden = false; updateStatus(); }
+function hideError() { $("errorRegion").hidden = true; $("errorText").textContent = ""; updateStatus(); }
+
+function flashHint(msg) {
+  const hint = $("hint");
+  if (!hint.dataset.base) hint.dataset.base = hint.textContent;
+  hint.textContent = msg; hint.classList.add("flash");
+  clearTimeout(hintTimer);
+  hintTimer = setTimeout(() => { hint.textContent = hint.dataset.base; hint.classList.remove("flash"); }, 2600);
+}
+
+function setMode(m) { app.mode = m; updateUi(); requestRender(); }
+function setView(v) { app.view = v; updateUi(); requestRender(); }
+function setGold(on) { app.gold = on; updateUi(); requestRender(); }
+function setDelta(d) { if (isValidDelta(d)) { app.delta = d; updateUi(); requestRender(); } }
+function setRadius(r) { app.radius = clampRadius(r); updateUi(); requestRender(); }
+
+/* ---------- camera ---------- */
+function viewSize() { return { w: tray.clientWidth, h: tray.clientHeight }; }
+function minScale() {
+  if (!app.state) return 0.01;
+  const { w, h } = viewSize();
+  return computeFit(w, h, app.state.width, app.state.height).scale * 0.25;
+}
+function fitView() {
+  if (!app.state) return;
+  const { w, h } = viewSize();
+  Object.assign(camera, computeFit(w, h, app.state.width, app.state.height), { followFit: true });
+  requestRender();
+}
+function zoomAt(sx, sy, factor) {
+  if (!app.state) return;
+  const next = clamp(camera.scale * factor, minScale(), ZOOM_MAX);
+  const p = screenToImage(sx, sy);
+  camera.scale = next;
+  camera.x = sx - p.x * next; camera.y = sy - p.y * next;
+  camera.followFit = false;
+  requestRender();
+}
+
+/* ---------- rendering (on demand, visible region only) ---------- */
+function requestRender() {
+  if (renderQueued) return;
+  renderQueued = true;
+  requestAnimationFrame(render);
+}
+
+function resizeCanvas() {
+  const dpr = window.devicePixelRatio || 1, { w, h } = viewSize();
+  const pw = Math.max(1, Math.round(w * dpr)), ph = Math.max(1, Math.round(h * dpr));
+  if (canvas.width !== pw || canvas.height !== ph) { canvas.width = pw; canvas.height = ph; }
+  if (camera.followFit) fitView();
+  requestRender();
+}
+
+function drawLayerVisible(source, w, h, cw, ch) {
+  const s = camera.scale;
+  const x0 = clamp(Math.floor(-camera.x / s), 0, w), y0 = clamp(Math.floor(-camera.y / s), 0, h);
+  const x1 = clamp(Math.ceil((cw - camera.x) / s), 0, w), y1 = clamp(Math.ceil((ch - camera.y) / s), 0, h);
+  if (x1 <= x0 || y1 <= y0) return;
+  ctx.drawImage(source, x0, y0, x1 - x0, y1 - y0, camera.x + x0 * s, camera.y + y0 * s, (x1 - x0) * s, (y1 - y0) * s);
+}
+
+function drawCanvasMessage(text, cw, ch) {
+  ctx.fillStyle = "#8a8f94"; ctx.font = "13px -apple-system,Helvetica,Arial,sans-serif";
+  ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  ctx.fillText(text, cw / 2, ch / 2);
+}
+
+function strokeCircle(cx, cy, r, dashed) {
+  ctx.setLineDash(dashed ? [6, 4] : []);
+  ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2);
+  ctx.strokeStyle = "rgba(0,0,0,.75)"; ctx.lineWidth = 3.5; ctx.stroke();
+  ctx.strokeStyle = dashed ? TEAL : AMBER; ctx.lineWidth = 1.5; ctx.stroke();
+  ctx.setLineDash([]);
+}
+
+function render() {
+  renderQueued = false;
+  const dpr = window.devicePixelRatio || 1, { w: cw, h: ch } = viewSize();
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.fillStyle = TRAY_COLOR; ctx.fillRect(0, 0, cw, ch);
+  const s = app.state;
+  $("zoomLabel").textContent = s ? `${(camera.scale * 100).toFixed(camera.scale < 1 ? 1 : 0)}%` : "—";
+  if (!s) { drawCanvasMessage($("errorRegion").hidden ? "Connecting to session…" : "State unavailable", cw, ch); return; }
+
+  const base = layers[app.view];
+  const tl = imageToScreen(0, 0);
+  ctx.fillStyle = "#0d0e10"; ctx.fillRect(tl.x, tl.y, s.width * camera.scale, s.height * camera.scale);
+  ctx.imageSmoothingEnabled = camera.scale < 2;
+  const visible = base.ready && (app.view === "original" || base.rev === app.revision);
+  const prior = base.loading && base.ready && base.rev === app.revision - 1;
+  if (visible || prior) drawLayerVisible(base.canvas, s.width, s.height, cw, ch);
+  else drawCanvasMessage(base.loading ? `Loading ${LAYER_LABELS[app.view]}…` : `${LAYER_LABELS[app.view]} unavailable`, cw, ch);
+  if (visible && app.gold && layers.changes.ready && layers.changes.rev === app.revision) {
+    drawLayerVisible(layers.changes.canvas, s.width, s.height, cw, ch);
+  }
+  ctx.strokeStyle = "rgba(255,255,255,.18)"; ctx.lineWidth = 1;
+  ctx.strokeRect(Math.round(tl.x) - 0.5, Math.round(tl.y) - 0.5, Math.round(s.width * camera.scale) + 1, Math.round(s.height * camera.scale) + 1);
+
+  if (visible && isValidBox(s.last_box)) {
+    const [y0, x0, y1, x1] = s.last_box, a = imageToScreen(x0, y0), b = imageToScreen(x1, y1);
+    ctx.setLineDash([3, 3]); ctx.strokeStyle = "rgba(227,154,42,.55)"; ctx.lineWidth = 1;
+    ctx.strokeRect(a.x, a.y, b.x - a.x, b.y - a.y); ctx.setLineDash([]);
+  }
+
+  if (app.pendingStamp) {
+    const p = imageToScreen(app.pendingStamp.x, app.pendingStamp.y);
+    strokeCircle(p.x, p.y, Math.max(3, app.pendingStamp.r * camera.scale), true);
+  }
+
+  if (pointer.inside && app.mode === "brush" && !app.spaceHeld && !(drag && drag.panning)) {
+    const r = app.radius * camera.scale, { sx, sy } = pointer;
+    strokeCircle(sx, sy, Math.max(3, r), false);
+    ctx.strokeStyle = AMBER; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(sx - 4, sy); ctx.lineTo(sx + 4, sy); ctx.moveTo(sx, sy - 4); ctx.lineTo(sx, sy + 4); ctx.stroke();
+    const label = `${formatSigned(app.delta)} · r${app.radius}${app.busy ? " · busy" : ""}`;
+    ctx.font = "600 11px ui-monospace,Menlo,monospace"; ctx.textAlign = "left"; ctx.textBaseline = "bottom";
+    const lx = sx + Math.max(3, r) * 0.72 + 4, ly = sy - Math.max(3, r) * 0.72 - 2, tw = ctx.measureText(label).width;
+    ctx.fillStyle = "rgba(10,12,14,.8)"; ctx.fillRect(lx - 3, ly - 14, tw + 6, 16);
+    ctx.fillStyle = app.busy ? "#9aa0a6" : AMBER; ctx.fillText(label, lx, ly);
+  }
+}
+
+/* ---------- pointer & wheel ---------- */
+function localPoint(e) { const r = canvas.getBoundingClientRect(); return { sx: e.clientX - r.left, sy: e.clientY - r.top }; }
+
+function updateCursorReadout() {
+  if (!app.state || !pointer.inside) { $("cursorReadout").textContent = ""; return; }
+  const p = screenToImage(pointer.sx, pointer.sy);
+  $("cursorReadout").textContent = isInsideImage(p.x, p.y, app.state.width, app.state.height)
+    ? `x ${Math.floor(p.x)}  y ${Math.floor(p.y)}` : "outside image";
+}
+
+canvas.addEventListener("pointerdown", e => {
+  if (e.pointerType === "mouse" && e.button !== 0 && e.button !== 1) return;
+  if (drag) return; // ignore extra touches: one stamp per tap
+  const { sx, sy } = localPoint(e);
+  canvas.setPointerCapture(e.pointerId);
+  drag = { id: e.pointerId, sx, sy, camX: camera.x, camY: camera.y, moved: false,
+    panning: app.mode === "pan" || app.spaceHeld || e.button === 1 };
+  if (drag.panning) e.preventDefault();
+  updateCursorClass();
+});
+canvas.addEventListener("pointermove", e => {
+  const { sx, sy } = localPoint(e);
+  pointer.inside = true; pointer.sx = sx; pointer.sy = sy;
+  if (drag && drag.id === e.pointerId) {
+    const dx = sx - drag.sx, dy = sy - drag.sy;
+    if (Math.hypot(dx, dy) > 4) drag.moved = true;
+    if (drag.panning) { camera.x = drag.camX + dx; camera.y = drag.camY + dy; camera.followFit = false; }
+  }
+  updateCursorReadout(); requestRender();
+});
+canvas.addEventListener("pointerup", e => {
+  if (!drag || drag.id !== e.pointerId) return;
+  const d = drag; drag = null; updateCursorClass();
+  if (!d.panning && !d.moved && app.mode === "brush") stampAtScreen(d.sx, d.sy);
+  requestRender();
+});
+canvas.addEventListener("pointercancel", () => { drag = null; updateCursorClass(); requestRender(); });
+canvas.addEventListener("pointerleave", e => {
+  if (e.pointerType !== "mouse" || drag) return;
+  pointer.inside = false; updateCursorReadout(); requestRender();
+});
+canvas.addEventListener("wheel", e => {
+  e.preventDefault();
+  const { sx, sy } = localPoint(e);
+  const unit = e.deltaMode === 1 ? 0.05 : e.deltaMode === 2 ? 1 : (e.ctrlKey ? 0.01 : 0.0015);
+  zoomAt(sx, sy, Math.exp(-e.deltaY * unit));
+}, { passive: false });
+canvas.addEventListener("auxclick", e => e.preventDefault());
+
+function stampAtScreen(sx, sy) {
+  if (!app.state) return;
+  if (app.busy) { flashHint("Busy — stamp ignored until the current change returns"); return; }
+  const p = screenToImage(sx, sy);
+  if (!isInsideImage(p.x, p.y, app.state.width, app.state.height)) { flashHint("Stamp centre must be inside the image"); return; }
+  sendBrush(p.x, p.y);
+}
+
+/* ---------- keyboard ---------- */
+function isTypingTarget(t) {
+  return t && (t.tagName === "TEXTAREA" || (t.tagName === "INPUT" && t.type !== "range") || t.isContentEditable);
+}
+window.addEventListener("keydown", e => {
+  const mod = e.metaKey || e.ctrlKey;
+  if (mod && e.key.toLowerCase() === "z" && !e.shiftKey) {
+    if (isTypingTarget(e.target)) return;
+    e.preventDefault(); sendUndo(); return;
+  }
+  if (mod || e.altKey || isTypingTarget(e.target)) return;
+  if (e.key === " ") {
+    e.preventDefault();
+    if (e.target && (e.target.tagName === "BUTTON" || e.target.tagName === "A")) e.target.blur();
+    if (!app.spaceHeld) { app.spaceHeld = true; updateCursorClass(); requestRender(); }
+    return;
+  }
+  const actions = {
+    b: () => setMode("brush"), h: () => setMode("pan"), p: () => setMode("pan"),
+    "1": () => setView("original"), "2": () => setView("map"), "3": () => setView("ct"),
+    g: () => setGold(!app.gold), f: fitView, "0": fitView,
+    "[": () => setRadius(app.radius - (e.shiftKey ? 16 : 4)), "]": () => setRadius(app.radius + (e.shiftKey ? 16 : 4)),
+    "{": () => setRadius(app.radius - 16), "}": () => setRadius(app.radius + 16),
+    "-": () => setDelta(stepDelta(app.delta, -1)), "_": () => setDelta(stepDelta(app.delta, -1)),
+    "=": () => setDelta(stepDelta(app.delta, 1)), "+": () => setDelta(stepDelta(app.delta, 1)),
+    Escape: hideError,
+  };
+  const action = actions[e.key.length === 1 ? e.key.toLowerCase() : e.key] || actions[e.key];
+  if (action) { e.preventDefault(); action(); }
+});
+window.addEventListener("keyup", e => {
+  if (e.key === " ") { app.spaceHeld = false; updateCursorClass(); requestRender(); }
+});
+window.addEventListener("blur", () => { app.spaceHeld = false; drag = null; updateCursorClass(); requestRender(); });
+
+/* ---------- controls ---------- */
+function buildDeltaButtons() {
+  const host = $("deltaButtons");
+  for (let d = DELTA_MIN; d <= DELTA_MAX; d++) {
+    if (d === 0) continue;
+    const b = document.createElement("button");
+    b.type = "button"; b.setAttribute("role", "radio"); b.dataset.delta = d;
+    b.className = "num" + (d < 0 ? " neg" : ""); b.textContent = formatSigned(d);
+    b.setAttribute("aria-label", `${formatSigned(d)} layers`);
+    b.addEventListener("click", () => setDelta(d));
+    host.appendChild(b);
+  }
+}
+document.querySelectorAll("[data-view]").forEach(b => b.addEventListener("click", () => setView(b.dataset.view)));
+document.querySelectorAll("[data-mode]").forEach(b => b.addEventListener("click", () => setMode(b.dataset.mode)));
+$("goldToggle").addEventListener("click", () => setGold(!app.gold));
+$("fitBtn").addEventListener("click", fitView);
+$("undoBtn").addEventListener("click", sendUndo);
+$("radiusRange").addEventListener("input", e => setRadius(e.target.value));
+$("radiusInput").addEventListener("change", e => setRadius(e.target.value));
+$("radiusInput").addEventListener("blur", () => updateUi());
+$("dismissErrorBtn").addEventListener("click", hideError);
+$("reloadStateBtn").addEventListener("click", async () => {
+  if (app.busy) return;
+  setBusy(true);
+  hideError();
+  try { await refreshState(true); } finally { setBusy(false); }
+});
+
+if (typeof ResizeObserver === "function") new ResizeObserver(resizeCanvas).observe(tray);
+else window.addEventListener("resize", resizeCanvas);
+
+buildDeltaButtons();
+updateUi();
+resizeCanvas();
+setBusy(true);
+refreshState().finally(() => setBusy(false));
+
+/* exposed for automated tests */
+window.RapidoDepth = { app, camera, layers, clampRadius, stepDelta, isValidDelta, formatSigned, formatBytes,
+  screenToImage, imageToScreen, stampPayload, computeFit, isInsideImage, isValidBox, applyState,
+  refreshState, sendBrush, sendUndo, setMode, setView, setGold, setDelta, setRadius, fitView, zoomAt, render };
+})();
+</script>
+</body>
+</html>
