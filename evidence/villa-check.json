@@ -1,0 +1,73 @@
+{
+  "date": "2026-12-17",
+  "scope": "Additional descriptive check after both frozen protocols. Timings and decoded pixel comparisons only. No raw TIFFs included for this check.",
+  "device": "Apple M4, MPS",
+  "surface": "PHerc0841-w00",
+  "shape_yx": [
+    4220,
+    4760
+  ],
+  "time": "Seconds per fresh process including startup. Initial mapping uses the arithmetic mean for each program.",
+  "full_map": {
+    "villa": "main snapshot from 2026-12-10, batch 1 per reviewer",
+    "villa_s": [
+      93.09,
+      93.19
+    ],
+    "rapido": "rapido.refresh without --base",
+    "rapido_s": [
+      42.22,
+      43.03
+    ],
+    "first_pair": {
+      "pixels": 20087200,
+      "different": 175,
+      "max_absolute_difference": 1
+    },
+    "separate_villa_run_with_default_options_s": 102.17
+  },
+  "weights": {
+    "villa_repacked_sha256": "3c23cd9bff62e6d5f4810cf9a2ab2ddc64eafcd7628eba909b06410e112378e9",
+    "rapido_original_sha256": "ea405417450abd8ace1b8ff79ebce3adb646c5e48ab95da46844d77efe984d8a",
+    "matching_model_tensors": 508,
+    "config_equal": true
+  },
+  "run_notes": "Both initial Rapido starts rejected the repacked file before inference. The two successful Villa times were retained. Rapido then used the original pinned file. The two programs were timed in separate groups. The separate 102.17 s Villa run is excluded from the two-run mean. The original two Villa command lines were not archived.",
+  "edits": "Independent simulated changes to the original volume. Shift each selected column by one depth sample, repeating the last sample. Half-open pixel ranges. Updates use the first Rapido map as the base.",
+  "small": {
+    "y": [
+      2500,
+      2580
+    ],
+    "x": [
+      1500,
+      1580
+    ],
+    "refresh_s": 5.0,
+    "full_rapido_s": 42.0,
+    "changed_vs_initial_map": 134187,
+    "refresh_vs_full": {
+      "pixels": 20087200,
+      "different": 0,
+      "max_absolute_difference": 0
+    }
+  },
+  "strip": {
+    "y": [
+      0,
+      4220
+    ],
+    "x": [
+      2000,
+      2600
+    ],
+    "refresh_s": 15.66,
+    "full_rapido_s": 43.22,
+    "changed_vs_initial_map": 2787608,
+    "refresh_vs_full": {
+      "pixels": 20087200,
+      "different": 0,
+      "max_absolute_difference": 0
+    }
+  }
+}

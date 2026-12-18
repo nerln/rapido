@@ -1,0 +1,36 @@
+{
+  "date": "2026-12-17",
+  "purpose": "Update a complete Reader V3 ink map exactly after local changes without retaining float32 tile predictions. Evaluate only time, storage and agreement with a complete rerun. No claim about ink accuracy.",
+  "parent": "469e0a6a7aa0e047606180c1407933202c63dd8fbc670d71b499e48c8abf6d5a",
+  "sha256": "ea405417450abd8ace1b8ff79ebce3adb646c5e48ab95da46844d77efe984d8a",
+  "surfaces": [
+    {
+      "name": "PHerc0841-w00",
+      "shape": [
+        28,
+        4220,
+        4760
+      ],
+      "key": "PHerc0841/segments/20260220213127-w00/surface-volumes/9.366um-1.2m-113keV-volume-20250821151531.zarr"
+    },
+    {
+      "name": "PHerc0814-212701",
+      "shape": [
+        28,
+        4080,
+        6900
+      ],
+      "key": "PHerc0814/segments/20250925212701-auto_grown_20250925212701145/surface-volumes/9.362um-1.2m-113keV-volume-20250804134230.zarr"
+    }
+  ],
+  "disclosure": "w00 appeared in the previous Rapido test. PHerc0814 is new to Rapido, selected for 28 planes and size. Both are real public CT surfaces. Edits are controlled simulations, not actual annotations or a new segmentation. This is a new workload after the earlier PASS. No reuse of previous timings or predictions.",
+  "edits": "On each complete Zarr create a chain of three versions. v0 is the public input. v1 shifts the 17 used layers locally by +2 voxels around the centre. v2 retains v1 and adds two separated shifts of +3 and -2. Select centres without predictions. Use a disjoint 128 grid with full cells. For each of (0.50,0.50),(0.25,0.22),(0.75,0.78) as fractions of height,width, select the closest cell centre with at least half the pixels nonzero in any used layer. Resolve ties by smaller y then x. Inside a radius of 64 pixels use offset sign(k)*floor(0.5+abs(k)*max(0,1-r^2/64^2)). No interpolation. Store all 28 layers, change only layers 6..22 from the original measured CT planes. Version creation is outside timing.",
+  "design": "Same Apple M4, original pinned checkpoint, float32 MPS, forward layers 6..22 and parent Rapido operators and tiling throughout. Measure complete process wall time including startup, checks, model loading, warmup, reading, inference, assembling, writing and receipts. Internal Zarr-to-TIFF seconds as diagnostics. One cold Python process per command, no filesystem cache flush. Two initializations per scroll, refresh full and matched float tile cache. On each revision compare independent full rapido.infer, refresh from the previous refresh TIFF and manifest, a single bounding rectangle update from the same base, and our own persistent lossless per-tile cache seeded on v0 and updated in order. Alternate the order according to the benchmark script. No running external repositories. No claim of timing another project.",
+  "metrics": "After all 20 receipts and TIFFs are complete, verify input, file and receipt hashes and ordering and score once. Compare all output pixels including zeros for each case against fresh inference. v0 compare refresh full to initial tilecache. Count changed output pixels and changed pixels outside actual input edits, report all times and counts. Report the refresh manifest size and earlier TIFF plus manifest in bytes, versus uncompressed cache bytes BEFORE each update, excluding shared input, weights and newly produced output. Compute full/update wall ratio separately for each of the four cases. Box and cache speed comparisons descriptive only. No average over unequal changes.",
+  "pass": "All maps must match their corresponding full calculation byte for byte including box and tile cache. Each of four changes must change at least one output byte. Each update must be >=3x faster by whole-process time than full, use <=25% of full forward calls on nonempty tiles and require <=25% of the prior tile-cache bytes including the prior TIFF in refresh storage. All conditions mandatory. Otherwise STOP for this extension, no retuning. No effect on the already frozen original benchmark.",
+  "failure": "No discarding runs, selective retries or overwrites. Preserve incomplete results if interrupted. Recovery, if required, is a separate documented operation that must preserve each completed entry in order and restore the cache to its last complete state, verified before restarting the unfinished command. If recovery is not possible, report INCONCLUSIVE.",
+  "interpretation": "parent is the SHA-256 of protocol-rapido.json. sha256 identifies the original Reader V3 checkpoint. Offsets act along z at fixed y,x. Eligible cells have >=8192 spatial pixels with at least one nonzero voxel among layers 6..22. Distances are Euclidean in spatial pixels. Positions are integer centres at origin plus 64. Use unmodified inputs as the source for every offset. Both initializations and all updates are measured. Acceptance speed, storage and tile gates apply only to the nonrectangular refresh update against the specified references. Cold refers only to the process. Inspect actual cache size before updates via previous cache receipt. Use full map byte count plus JSON file size as retained refresh bytes (actual prior TIFF file including header).",
+  "order": "See rapido/refresh_bench.py schedule. For each of two surfaces in the listed order, first initialize both persistent methods. For each version in turn run both surfaces using a counterbalanced order of the four methods. Parent perf_counter measures before subprocess launch until return. Full decoded Zarr SHA-256 values recorded on creation and verified after all runs, with SHA-256 public inventories and code and platform records for the whole experiment.",
+  "storage": "Use APFS. Charge the refresh path for its complete previous TIFF and complete sidecar. Charge the matched tile cache only for stored tile files, since it can reconstruct the TIFF from them. Compare those totals, including the refresh TIFF on the numerator side only.",
+  "archive": "Publish lossless TIFFs and receipts for pixel verification. The full scorer requires the work directory of a fresh benchmark, including its inputs and tile cache. Unpacking the prediction archive does not recreate a benchmark work directory."
+}

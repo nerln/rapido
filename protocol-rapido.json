@@ -1,0 +1,47 @@
+{
+  "date": "2026-12-17",
+  "purpose": "Accelerate full-surface Reader V3 inference without training, label access, geometry edits or changes to the tiling recipe. This is a systems contribution. It does not claim better ink quality.",
+  "development": "Only synthetic tensors for kernel selection. Earlier projects saw ink maps of both scrolls. A saved independent Villa V3 forward TIFF is available for all of w00 and an interior ROI on w035. Do not run external repository code.",
+  "checkpoint": "domenicor046/reader-v3",
+  "revision": "aee1d64bced4eb35546348f3d276b9e2a0b99c46",
+  "sha256": "ea405417450abd8ace1b8ff79ebce3adb646c5e48ab95da46844d77efe984d8a",
+  "surfaces": [
+    {
+      "name": "PHerc0841-w00",
+      "key": "PHerc0841/segments/20260220213127-w00/surface-volumes/9.366um-1.2m-113keV-volume-20250821151531.zarr",
+      "shape": [
+        28,
+        4220,
+        4760
+      ],
+      "villa_roi": [
+        0,
+        4220,
+        0,
+        4760
+      ]
+    },
+    {
+      "name": "PHerc0139-w035",
+      "key": "PHerc0139/segments/20260317000000-w035_2026031718/surface-volumes/9.362um-1.2m-113keV-volume-20250728140407.zarr",
+      "shape": [
+        28,
+        5820,
+        5240
+      ],
+      "villa_roi": [
+        296,
+        3154,
+        180,
+        3294
+      ]
+    }
+  ],
+  "recipe": "Same independent full network, Apple M4 PyTorch MPS float32 eval batch one. Same original weights, full Zarr level 0, layers 6..22, forward only, 384 stride 192 including flush edges, skip all-zero patches. Identical histogram-based percentile-clipped MAD normalization, CPU prefetch, Hann floor 0.001, truncation to uint8. Baseline uses standard PyTorch operators. Candidate only replaces depth stem with specialized Metal kernels. No graph compilation for baseline. Same local SSD. No precomputed predictions in either path.",
+  "runs": "Separate Python process per entry. Two synthetic warmups before the timed mapping. Serial. Interleave surfaces in listed order within each round. Round 1 reference then Metal for w00, Metal then reference for w035. Reverse both orders for round 2. Repeat round 1 for round 3. Record time from Zarr read through complete TIFF write with GPU synchronization, excluding weight loading, kernel compilation and warmup. Also measure process wall time externally. No dropping runs. Technical interruption permits only a documented retry of incomplete output.",
+  "comparison": "Score once, only after all 12 maps and receipts are saved. Exact pixel comparisons per paired round over the entire map and separately the nonzero union. Record number differing, max absolute byte difference, mean absolute byte difference, threshold flips at byte >=128. Also compare both methods to stored Villa on its ROI. Record per-run compute time, wall time, process peak RSS and tile counts. For each scroll use ratio of median reference seconds over median Metal seconds, no pooling.",
+  "pass": "Require >=1.50x timed mapping speedup and strictly shorter median external wall time on each surface. In every round require identical tile counts and shapes and >=99.9 percent exact byte equality, max absolute error <=1 for Metal versus reference on full maps and both versus stored Villa within ROI. All pixels including zeros for pass, nonzero union descriptive. All conditions mandatory. Otherwise STOP, no retuning. No generalization to other hardware or weights.",
+  "details": "No contribution to weight sum for a raw empty tile, matching Villa skip_tile. Acceptance against Villa is deliberately strict and any cross-build discrepancy counts. MPS fast_norm=True. Three replicates alternate initial ordering, with the opposite imbalance on each scroll. Process RSS is not total GPU memory. Machine and versions archived. No claim to time Villa itself. All input keys checked against public object inventory and ETags.",
+  "recovery": "Only after documented interruption, keep the old folder and pass --resume-from OLD with a new output directory. Reuse the complete prefix with matching checksums. A run is complete once its external wall record is written. Keep all partial outputs in OLD. Stop on corruption, no selective repeat.",
+  "archive": "Both archived Villa sidecars retain parent grid and layers 6..22, verified before freezing. Compare the full map or its crop with each archived TIFF as indicated. Coordinates are zero-based, half-open, [y0,y1,x0,x1]."
+}

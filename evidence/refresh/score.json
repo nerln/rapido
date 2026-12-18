@@ -1,0 +1,1076 @@
+{
+  "format": "rapido.refresh_score/1",
+  "verdict": "PASS",
+  "summary": [
+    "VERDICT PASS (protocol-refresh.json; single observations, no ink-accuracy claim)",
+    "PHerc0841-w00 v0: refresh full 46.5 s, tile cache 45.7 s, identical yes",
+    "PHerc0841-w00 v1: full 44.9 s | update 4.5 s (9.96x) | box 3.9 s (11.58x) | cache 3.5 s (12.82x); calls update 20/453; refresh bytes 20.1 MB vs cache 267.2 MB; identical yes/yes/yes (update/box/cache); changed px 98463, flips@128 157, outside input edit 89019; gates identical_to_full yes, output_changed yes, speed_3x yes, forward_calls_le_25pct yes, storage_le_25pct yes",
+    "PHerc0841-w00 v2: full 44.3 s | update 5.2 s (8.50x) | box 27.0 s (1.64x) | cache 3.6 s (12.19x); calls update 32/453; refresh bytes 20.1 MB vs cache 270.7 MB; identical yes/yes/yes (update/box/cache); changed px 234356, flips@128 9135, outside input edit 218072; gates identical_to_full yes, output_changed yes, speed_3x yes, forward_calls_le_25pct yes, storage_le_25pct yes",
+    "PHerc0814-212701 v0: refresh full 58.3 s, tile cache 59.7 s, identical yes",
+    "PHerc0814-212701 v1: full 56.7 s | update 3.5 s (16.07x) | box 4.0 s (14.02x) | cache 3.8 s (14.85x); calls update 16/595; refresh bytes 28.2 MB vs cache 351.0 MB; identical yes/yes/yes (update/box/cache); changed px 122606, flips@128 2210, outside input edit 113556; gates identical_to_full yes, output_changed yes, speed_3x yes, forward_calls_le_25pct yes, storage_le_25pct yes",
+    "PHerc0814-212701 v2: full 56.4 s | update 5.8 s (9.67x) | box 32.9 s (1.71x) | cache 4.9 s (11.58x); calls update 36/595; refresh bytes 28.2 MB vs cache 353.3 MB; identical yes/yes/yes (update/box/cache); changed px 316097, flips@128 7349, outside input edit 298778; gates identical_to_full yes, output_changed yes, speed_3x yes, forward_calls_le_25pct yes, storage_le_25pct yes"
+  ],
+  "protocol": {
+    "sha256": "94c11600b449d93769fc105d55fc171830f93204b2d00fac2c9eff9051d17a66",
+    "parent": "469e0a6a7aa0e047606180c1407933202c63dd8fbc670d71b499e48c8abf6d5a",
+    "checkpoint_sha256": "ea405417450abd8ace1b8ff79ebce3adb646c5e48ab95da46844d77efe984d8a"
+  },
+  "rule": "All gates mandatory; otherwise STOP for this extension. Gates apply only to the nonrectangular refresh update; box and cache comparisons are descriptive. No averaging over unequal changes.",
+  "surfaces": [
+    {
+      "name": "PHerc0841-w00",
+      "shape": [
+        28,
+        4220,
+        4760
+      ],
+      "cases": [
+        {
+          "surface": "PHerc0841-w00",
+          "version": 1,
+          "input_sha256": "ea4b89b1c932b2863cdbd13518cd612f04882d020cdbc9840e435d81ee8f43a2",
+          "changed_input_pixels_layers_6_22": 9649,
+          "new_edit_points_yxk": [
+            [
+              2112,
+              2368,
+              2
+            ]
+          ],
+          "wall_seconds": {
+            "fresh": 44.88862208400678,
+            "update": 4.507337208007812,
+            "box": 3.8749244159989757,
+            "cache": 3.501124125003116
+          },
+          "full_over_method_wall_ratio": {
+            "update": 9.959011277047765,
+            "box": 11.584386497622628,
+            "cache": 12.821202699851959
+          },
+          "forward_calls": {
+            "fresh": 453,
+            "update": 20,
+            "box": 20,
+            "cache": 6,
+            "nonempty_tiles": 453,
+            "tiles_total": 504
+          },
+          "update_tiles_invalidated": 6,
+          "agreement_with_full": {
+            "update": {
+              "identical": true,
+              "differing_pixels": 0,
+              "max_abs_difference": 0
+            },
+            "box": {
+              "identical": true,
+              "differing_pixels": 0,
+              "max_abs_difference": 0
+            },
+            "cache": {
+              "identical": true,
+              "differing_pixels": 0,
+              "max_abs_difference": 0
+            }
+          },
+          "output_changes": {
+            "fresh": {
+              "changed_pixels": 98463,
+              "flips_at_128": 157,
+              "changed_outside_input_edit": 89019
+            },
+            "update": {
+              "changed_pixels": 98463,
+              "flips_at_128": 157,
+              "changed_outside_input_edit": 89019
+            },
+            "box": {
+              "changed_pixels": 98463,
+              "flips_at_128": 157,
+              "changed_outside_input_edit": 89019
+            },
+            "cache": {
+              "changed_pixels": 98463,
+              "flips_at_128": 157,
+              "changed_outside_input_edit": 89019
+            },
+            "reference": "fresh vs previous full map (v0: refresh full); update/box vs previous refresh TIFF; cache vs previous cache map"
+          },
+          "storage_before_update": {
+            "prior_refresh_tiff_file_bytes": 20087322,
+            "prior_refresh_sidecar_bytes": 48212,
+            "refresh_retained_bytes": 20135534,
+            "prior_tilecache_cache_bytes": 267204768,
+            "refresh_over_cache": 0.07535619274578215
+          },
+          "gates": {
+            "identical_to_full": true,
+            "output_changed": true,
+            "speed_3x": true,
+            "forward_calls_le_25pct": true,
+            "storage_le_25pct": true
+          }
+        },
+        {
+          "surface": "PHerc0841-w00",
+          "version": 2,
+          "input_sha256": "252fe1def0cef07bed5193b70f336cadab11450758761bcfa2a988f34bdff082",
+          "changed_input_pixels_layers_6_22": 20382,
+          "new_edit_points_yxk": [
+            [
+              1088,
+              1088,
+              3
+            ],
+            [
+              3136,
+              3776,
+              -2
+            ]
+          ],
+          "wall_seconds": {
+            "fresh": 44.27005300000019,
+            "update": 5.210969584004488,
+            "box": 27.00853433299926,
+            "cache": 3.6305296659993473
+          },
+          "full_over_method_wall_ratio": {
+            "update": 8.49555006728323,
+            "box": 1.6391134910979104,
+            "cache": 12.193827643001596
+          },
+          "forward_calls": {
+            "fresh": 453,
+            "update": 32,
+            "box": 270,
+            "cache": 8,
+            "nonempty_tiles": 453,
+            "tiles_total": 504
+          },
+          "update_tiles_invalidated": 8,
+          "agreement_with_full": {
+            "update": {
+              "identical": true,
+              "differing_pixels": 0,
+              "max_abs_difference": 0
+            },
+            "box": {
+              "identical": true,
+              "differing_pixels": 0,
+              "max_abs_difference": 0
+            },
+            "cache": {
+              "identical": true,
+              "differing_pixels": 0,
+              "max_abs_difference": 0
+            }
+          },
+          "output_changes": {
+            "fresh": {
+              "changed_pixels": 234356,
+              "flips_at_128": 9135,
+              "changed_outside_input_edit": 218072
+            },
+            "update": {
+              "changed_pixels": 234356,
+              "flips_at_128": 9135,
+              "changed_outside_input_edit": 218072
+            },
+            "box": {
+              "changed_pixels": 234356,
+              "flips_at_128": 9135,
+              "changed_outside_input_edit": 218072
+            },
+            "cache": {
+              "changed_pixels": 234356,
+              "flips_at_128": 9135,
+              "changed_outside_input_edit": 218072
+            },
+            "reference": "fresh vs previous full map (v0: refresh full); update/box vs previous refresh TIFF; cache vs previous cache map"
+          },
+          "storage_before_update": {
+            "prior_refresh_tiff_file_bytes": 20087322,
+            "prior_refresh_sidecar_bytes": 48332,
+            "refresh_retained_bytes": 20135654,
+            "prior_tilecache_cache_bytes": 270743904,
+            "refresh_over_cache": 0.07437158769787112
+          },
+          "gates": {
+            "identical_to_full": true,
+            "output_changed": true,
+            "speed_3x": true,
+            "forward_calls_le_25pct": true,
+            "storage_le_25pct": true
+          }
+        }
+      ],
+      "edit_points_yxk": [
+        [
+          2112,
+          2368,
+          2
+        ],
+        [
+          1088,
+          1088,
+          3
+        ],
+        [
+          3136,
+          3776,
+          -2
+        ]
+      ],
+      "initialization": {
+        "input_sha256": "39797ef2290fee812ab32b6457ed25ea8d2c815b40ce0e3c8afdbd9ef277dc11",
+        "nonempty_tiles": 453,
+        "tiles_total": 504,
+        "refresh_full_seconds": 46.51979858300183,
+        "tilecache_seconds": 45.74648804200115,
+        "tilecache_vs_refresh_full": {
+          "identical": true,
+          "differing_pixels": 0,
+          "max_abs_difference": 0
+        },
+        "gates": {
+          "identical_to_full": true
+        }
+      },
+      "cache_directory": {
+        "entries": 467,
+        "bytes_on_disk": 275462752,
+        "final_receipt_cache_bytes": 275462752,
+        "ignored_hidden": []
+      }
+    },
+    {
+      "name": "PHerc0814-212701",
+      "shape": [
+        28,
+        4080,
+        6900
+      ],
+      "cases": [
+        {
+          "surface": "PHerc0814-212701",
+          "version": 1,
+          "input_sha256": "e453c9469e25d0dd6325cb4d2073e5636777d67c677d281eaaf5430e02621ae5",
+          "changed_input_pixels_layers_6_22": 9649,
+          "new_edit_points_yxk": [
+            [
+              1984,
+              3392,
+              2
+            ]
+          ],
+          "wall_seconds": {
+            "fresh": 56.673568708007224,
+            "update": 3.5257274159957888,
+            "box": 4.042347666007117,
+            "cache": 3.8170495000085793
+          },
+          "full_over_method_wall_ratio": {
+            "update": 16.074291067110366,
+            "box": 14.019963988893437,
+            "cache": 14.847480680530824
+          },
+          "forward_calls": {
+            "fresh": 595,
+            "update": 16,
+            "box": 16,
+            "cache": 4,
+            "nonempty_tiles": 595,
+            "tiles_total": 735
+          },
+          "update_tiles_invalidated": 4,
+          "agreement_with_full": {
+            "update": {
+              "identical": true,
+              "differing_pixels": 0,
+              "max_abs_difference": 0
+            },
+            "box": {
+              "identical": true,
+              "differing_pixels": 0,
+              "max_abs_difference": 0
+            },
+            "cache": {
+              "identical": true,
+              "differing_pixels": 0,
+              "max_abs_difference": 0
+            }
+          },
+          "output_changes": {
+            "fresh": {
+              "changed_pixels": 122606,
+              "flips_at_128": 2210,
+              "changed_outside_input_edit": 113556
+            },
+            "update": {
+              "changed_pixels": 122606,
+              "flips_at_128": 2210,
+              "changed_outside_input_edit": 113556
+            },
+            "box": {
+              "changed_pixels": 122606,
+              "flips_at_128": 2210,
+              "changed_outside_input_edit": 113556
+            },
+            "cache": {
+              "changed_pixels": 122606,
+              "flips_at_128": 2210,
+              "changed_outside_input_edit": 113556
+            },
+            "reference": "fresh vs previous full map (v0: refresh full); update/box vs previous refresh TIFF; cache vs previous cache map"
+          },
+          "storage_before_update": {
+            "prior_refresh_tiff_file_bytes": 28152122,
+            "prior_refresh_sidecar_bytes": 67572,
+            "refresh_retained_bytes": 28219694,
+            "prior_tilecache_cache_bytes": 350964320,
+            "refresh_over_cache": 0.08040616208508033
+          },
+          "gates": {
+            "identical_to_full": true,
+            "output_changed": true,
+            "speed_3x": true,
+            "forward_calls_le_25pct": true,
+            "storage_le_25pct": true
+          }
+        },
+        {
+          "surface": "PHerc0814-212701",
+          "version": 2,
+          "input_sha256": "f75cf2c8c715e7c6193d5c62acbdc7d8e50b7a6b848819b4904e337e54130930",
+          "changed_input_pixels_layers_6_22": 17693,
+          "new_edit_points_yxk": [
+            [
+              960,
+              1472,
+              3
+            ],
+            [
+              3008,
+              5440,
+              -2
+            ]
+          ],
+          "wall_seconds": {
+            "fresh": 56.38917174999369,
+            "update": 5.834035790991038,
+            "box": 32.94739504199242,
+            "cache": 4.869072875007987
+          },
+          "full_over_method_wall_ratio": {
+            "update": 9.665551218775565,
+            "box": 1.711491050449483,
+            "cache": 11.581090116647966
+          },
+          "forward_calls": {
+            "fresh": 595,
+            "update": 36,
+            "box": 334,
+            "cache": 10,
+            "nonempty_tiles": 595,
+            "tiles_total": 735
+          },
+          "update_tiles_invalidated": 10,
+          "agreement_with_full": {
+            "update": {
+              "identical": true,
+              "differing_pixels": 0,
+              "max_abs_difference": 0
+            },
+            "box": {
+              "identical": true,
+              "differing_pixels": 0,
+              "max_abs_difference": 0
+            },
+            "cache": {
+              "identical": true,
+              "differing_pixels": 0,
+              "max_abs_difference": 0
+            }
+          },
+          "output_changes": {
+            "fresh": {
+              "changed_pixels": 316097,
+              "flips_at_128": 7349,
+              "changed_outside_input_edit": 298778
+            },
+            "update": {
+              "changed_pixels": 316097,
+              "flips_at_128": 7349,
+              "changed_outside_input_edit": 298778
+            },
+            "box": {
+              "changed_pixels": 316097,
+              "flips_at_128": 7349,
+              "changed_outside_input_edit": 298778
+            },
+            "cache": {
+              "changed_pixels": 316097,
+              "flips_at_128": 7349,
+              "changed_outside_input_edit": 298778
+            },
+            "reference": "fresh vs previous full map (v0: refresh full); update/box vs previous refresh TIFF; cache vs previous cache map"
+          },
+          "storage_before_update": {
+            "prior_refresh_tiff_file_bytes": 28152122,
+            "prior_refresh_sidecar_bytes": 67693,
+            "refresh_retained_bytes": 28219815,
+            "prior_tilecache_cache_bytes": 353323744,
+            "refresh_over_cache": 0.07986956857334784
+          },
+          "gates": {
+            "identical_to_full": true,
+            "output_changed": true,
+            "speed_3x": true,
+            "forward_calls_le_25pct": true,
+            "storage_le_25pct": true
+          }
+        }
+      ],
+      "edit_points_yxk": [
+        [
+          1984,
+          3392,
+          2
+        ],
+        [
+          960,
+          1472,
+          3
+        ],
+        [
+          3008,
+          5440,
+          -2
+        ]
+      ],
+      "initialization": {
+        "input_sha256": "57334fa1b2508783478417c6a5236ac62d17813568ef0aef981b7f417504c139",
+        "nonempty_tiles": 595,
+        "tiles_total": 735,
+        "refresh_full_seconds": 58.27755316700495,
+        "tilecache_seconds": 59.696516625001095,
+        "tilecache_vs_refresh_full": {
+          "identical": true,
+          "differing_pixels": 0,
+          "max_abs_difference": 0
+        },
+        "gates": {
+          "identical_to_full": true
+        }
+      },
+      "cache_directory": {
+        "entries": 609,
+        "bytes_on_disk": 359222304,
+        "final_receipt_cache_bytes": 359222304,
+        "ignored_hidden": []
+      }
+    }
+  ],
+  "runs": [
+    {
+      "key": "PHerc0841-w00.0.update",
+      "order": 0,
+      "surface": "PHerc0841-w00",
+      "version": 0,
+      "method": "update",
+      "wall_seconds": 46.51979858300183,
+      "seconds_zarr_to_tiff": 44.12901808299648,
+      "mode": "full",
+      "tiles_total": 504,
+      "nonempty_tiles": 453,
+      "tiles_computed": 453,
+      "tiles_hits": null,
+      "tiles_invalidated": 504,
+      "tiles_selected": 504,
+      "pixels_rewritten": 20087200,
+      "tiff_file_bytes": 20087322,
+      "receipt_file_bytes": 48212,
+      "cache_bytes": null,
+      "peak_rss_bytes": 1409662976,
+      "agreement_with_full": null,
+      "tiff_sha256": "8a698a7701ce16834d18f9df6586cc55cc90eae7179874dd6cd6b1e475c12990",
+      "receipt_sha256": "1b374057669d5bac3951ffdcfddd00d938d55ac235f0b779b7ab0f7e7a2703be",
+      "wall_sha256": "65fbb35a12c96750d85907a9bc1d1fc8a3900155f1a2a2572561c986e0a50991"
+    },
+    {
+      "key": "PHerc0841-w00.0.cache",
+      "order": 1,
+      "surface": "PHerc0841-w00",
+      "version": 0,
+      "method": "cache",
+      "wall_seconds": 45.74648804200115,
+      "seconds_zarr_to_tiff": 43.683013750007376,
+      "mode": null,
+      "tiles_total": 504,
+      "nonempty_tiles": 453,
+      "tiles_computed": 453,
+      "tiles_hits": 0,
+      "tiles_invalidated": null,
+      "tiles_selected": null,
+      "pixels_rewritten": null,
+      "tiff_file_bytes": 20087322,
+      "receipt_file_bytes": 318,
+      "cache_bytes": 267204768,
+      "peak_rss_bytes": null,
+      "agreement_with_full": {
+        "identical": true,
+        "differing_pixels": 0,
+        "max_abs_difference": 0
+      },
+      "tiff_sha256": "8a698a7701ce16834d18f9df6586cc55cc90eae7179874dd6cd6b1e475c12990",
+      "receipt_sha256": "177cf47f94a735d0a0ace2ab8daa2e90000961109ea08ebb6403d2924a066ab0",
+      "wall_sha256": "42cd09db70d46a8fd1c2452dd01597e4574df8e4a7c048384db50734d467bf42"
+    },
+    {
+      "key": "PHerc0814-212701.0.cache",
+      "order": 2,
+      "surface": "PHerc0814-212701",
+      "version": 0,
+      "method": "cache",
+      "wall_seconds": 59.696516625001095,
+      "seconds_zarr_to_tiff": 57.60438370799238,
+      "mode": null,
+      "tiles_total": 735,
+      "nonempty_tiles": 595,
+      "tiles_computed": 595,
+      "tiles_hits": 0,
+      "tiles_invalidated": null,
+      "tiles_selected": null,
+      "pixels_rewritten": null,
+      "tiff_file_bytes": 28152122,
+      "receipt_file_bytes": 317,
+      "cache_bytes": 350964320,
+      "peak_rss_bytes": null,
+      "agreement_with_full": {
+        "identical": true,
+        "differing_pixels": 0,
+        "max_abs_difference": 0
+      },
+      "tiff_sha256": "f42ae973024b255462195567cd0d0523f5cf50626b324055173e2e2510b4ce55",
+      "receipt_sha256": "81c0e6df8b5747e753a7ac250e0405e72df302631d6e6dcc4df1f893e4b470a9",
+      "wall_sha256": "8774fb9fb84e7c1b1ad3cc8107e2fe74f75e3cbb6bdee4bb9581804866b69840"
+    },
+    {
+      "key": "PHerc0814-212701.0.update",
+      "order": 3,
+      "surface": "PHerc0814-212701",
+      "version": 0,
+      "method": "update",
+      "wall_seconds": 58.27755316700495,
+      "seconds_zarr_to_tiff": 56.24288462501136,
+      "mode": "full",
+      "tiles_total": 735,
+      "nonempty_tiles": 595,
+      "tiles_computed": 595,
+      "tiles_hits": null,
+      "tiles_invalidated": 735,
+      "tiles_selected": 735,
+      "pixels_rewritten": 28152000,
+      "tiff_file_bytes": 28152122,
+      "receipt_file_bytes": 67572,
+      "cache_bytes": null,
+      "peak_rss_bytes": 1443823616,
+      "agreement_with_full": null,
+      "tiff_sha256": "f42ae973024b255462195567cd0d0523f5cf50626b324055173e2e2510b4ce55",
+      "receipt_sha256": "db1574fd3ab8cc9e16aa379741454842bbab98d2c96ff8721f639ec5736e3c04",
+      "wall_sha256": "f7d0482be4370365938f0fafe8599dda9c2c2c8702bfe86b342949d76b8ac8ef"
+    },
+    {
+      "key": "PHerc0841-w00.1.fresh",
+      "order": 4,
+      "surface": "PHerc0841-w00",
+      "version": 1,
+      "method": "fresh",
+      "wall_seconds": 44.88862208400678,
+      "seconds_zarr_to_tiff": 42.86433995800326,
+      "mode": "metal_stem",
+      "tiles_total": 504,
+      "nonempty_tiles": 453,
+      "tiles_computed": 453,
+      "tiles_hits": null,
+      "tiles_invalidated": null,
+      "tiles_selected": null,
+      "pixels_rewritten": null,
+      "tiff_file_bytes": 20087322,
+      "receipt_file_bytes": 1066,
+      "cache_bytes": null,
+      "peak_rss_bytes": 1480785920,
+      "agreement_with_full": null,
+      "tiff_sha256": "05989353ebdfe3982fd0d2f4ec818c0149d37c6823be67cfb72f3b3eb6d5f4fc",
+      "receipt_sha256": "ac7a6a1d0193b24fb82eff5fd101cab8432294752945b6c62a10b5fa4235bc28",
+      "wall_sha256": "cef637b94e44a22f0ca06d1e6acbaf773a2669d2c1bc24c991fbe6b7944ff91f"
+    },
+    {
+      "key": "PHerc0841-w00.1.update",
+      "order": 5,
+      "surface": "PHerc0841-w00",
+      "version": 1,
+      "method": "update",
+      "wall_seconds": 4.507337208007812,
+      "seconds_zarr_to_tiff": 2.825637750007445,
+      "mode": "update",
+      "tiles_total": 504,
+      "nonempty_tiles": 453,
+      "tiles_computed": 20,
+      "tiles_hits": null,
+      "tiles_invalidated": 6,
+      "tiles_selected": 20,
+      "pixels_rewritten": 442368,
+      "tiff_file_bytes": 20087322,
+      "receipt_file_bytes": 48332,
+      "cache_bytes": null,
+      "peak_rss_bytes": 1437204480,
+      "agreement_with_full": {
+        "identical": true,
+        "differing_pixels": 0,
+        "max_abs_difference": 0
+      },
+      "tiff_sha256": "05989353ebdfe3982fd0d2f4ec818c0149d37c6823be67cfb72f3b3eb6d5f4fc",
+      "receipt_sha256": "1b054c6c987daa5ed24954c1624c856e49edecd3949055a3ce8428cf6b09d350",
+      "wall_sha256": "bc073f8ede565c3a9cdf875641ef5c73354c6911e3e73ecc0d2f20fea9c85b24"
+    },
+    {
+      "key": "PHerc0841-w00.1.cache",
+      "order": 6,
+      "surface": "PHerc0841-w00",
+      "version": 1,
+      "method": "cache",
+      "wall_seconds": 3.501124125003116,
+      "seconds_zarr_to_tiff": 2.1195191250008065,
+      "mode": null,
+      "tiles_total": 504,
+      "nonempty_tiles": 453,
+      "tiles_computed": 6,
+      "tiles_hits": 447,
+      "tiles_invalidated": null,
+      "tiles_selected": null,
+      "pixels_rewritten": null,
+      "tiff_file_bytes": 20087322,
+      "receipt_file_bytes": 318,
+      "cache_bytes": 270743904,
+      "peak_rss_bytes": null,
+      "agreement_with_full": {
+        "identical": true,
+        "differing_pixels": 0,
+        "max_abs_difference": 0
+      },
+      "tiff_sha256": "05989353ebdfe3982fd0d2f4ec818c0149d37c6823be67cfb72f3b3eb6d5f4fc",
+      "receipt_sha256": "4f74ad15a8176d5b58d5fe173064b8134f87f501b760449d3ef121c3aad3fb05",
+      "wall_sha256": "fe8231dc41eb1c47130952d96f88b8f5e45befbcf4c98c4f856515a81720667a"
+    },
+    {
+      "key": "PHerc0841-w00.1.box",
+      "order": 7,
+      "surface": "PHerc0841-w00",
+      "version": 1,
+      "method": "box",
+      "wall_seconds": 3.8749244159989757,
+      "seconds_zarr_to_tiff": 2.513500250002835,
+      "mode": "box",
+      "tiles_total": 504,
+      "nonempty_tiles": 453,
+      "tiles_computed": 20,
+      "tiles_hits": null,
+      "tiles_invalidated": 6,
+      "tiles_selected": 20,
+      "pixels_rewritten": 442368,
+      "tiff_file_bytes": 20087322,
+      "receipt_file_bytes": 48329,
+      "cache_bytes": null,
+      "peak_rss_bytes": 1466220544,
+      "agreement_with_full": {
+        "identical": true,
+        "differing_pixels": 0,
+        "max_abs_difference": 0
+      },
+      "tiff_sha256": "05989353ebdfe3982fd0d2f4ec818c0149d37c6823be67cfb72f3b3eb6d5f4fc",
+      "receipt_sha256": "2eca8592d7b029b04ba7132b651beb3a9e0de2c7820df94ed1cf3912128a483f",
+      "wall_sha256": "30dee8ff829907082de7e6f2b92924ce61d1d5f78fb651cddded91d39a6368c1"
+    },
+    {
+      "key": "PHerc0814-212701.1.box",
+      "order": 8,
+      "surface": "PHerc0814-212701",
+      "version": 1,
+      "method": "box",
+      "wall_seconds": 4.042347666007117,
+      "seconds_zarr_to_tiff": 2.6767232079873793,
+      "mode": "box",
+      "tiles_total": 735,
+      "nonempty_tiles": 595,
+      "tiles_computed": 16,
+      "tiles_hits": null,
+      "tiles_invalidated": 4,
+      "tiles_selected": 16,
+      "pixels_rewritten": 331776,
+      "tiff_file_bytes": 28152122,
+      "receipt_file_bytes": 67690,
+      "cache_bytes": null,
+      "peak_rss_bytes": 1693499392,
+      "agreement_with_full": {
+        "identical": true,
+        "differing_pixels": 0,
+        "max_abs_difference": 0
+      },
+      "tiff_sha256": "cc7eef4bc7aa02750e583f9e68c8e724acb95d2f147ccdb28b046e3b675f4fd8",
+      "receipt_sha256": "839901fda6957a94481f477b566636a7e02aca930bb2bae8d6d465bf951b8b77",
+      "wall_sha256": "2f745ff99c8d90bda93507991b5b6da603df78e37790225575e012bf71f593d4"
+    },
+    {
+      "key": "PHerc0814-212701.1.cache",
+      "order": 9,
+      "surface": "PHerc0814-212701",
+      "version": 1,
+      "method": "cache",
+      "wall_seconds": 3.8170495000085793,
+      "seconds_zarr_to_tiff": 2.4218820840033004,
+      "mode": null,
+      "tiles_total": 735,
+      "nonempty_tiles": 595,
+      "tiles_computed": 4,
+      "tiles_hits": 591,
+      "tiles_invalidated": null,
+      "tiles_selected": null,
+      "pixels_rewritten": null,
+      "tiff_file_bytes": 28152122,
+      "receipt_file_bytes": 318,
+      "cache_bytes": 353323744,
+      "peak_rss_bytes": null,
+      "agreement_with_full": {
+        "identical": true,
+        "differing_pixels": 0,
+        "max_abs_difference": 0
+      },
+      "tiff_sha256": "cc7eef4bc7aa02750e583f9e68c8e724acb95d2f147ccdb28b046e3b675f4fd8",
+      "receipt_sha256": "29f8718a1c1222ae7ef696520ce97db0a9dbf126e43917ae3ea938a8b5de014c",
+      "wall_sha256": "a2bc5211516e399d49a920731fab85a028b6fda6b4bbc36cb891149250c70d64"
+    },
+    {
+      "key": "PHerc0814-212701.1.update",
+      "order": 10,
+      "surface": "PHerc0814-212701",
+      "version": 1,
+      "method": "update",
+      "wall_seconds": 3.5257274159957888,
+      "seconds_zarr_to_tiff": 2.1995750420028344,
+      "mode": "update",
+      "tiles_total": 735,
+      "nonempty_tiles": 595,
+      "tiles_computed": 16,
+      "tiles_hits": null,
+      "tiles_invalidated": 4,
+      "tiles_selected": 16,
+      "pixels_rewritten": 331776,
+      "tiff_file_bytes": 28152122,
+      "receipt_file_bytes": 67693,
+      "cache_bytes": null,
+      "peak_rss_bytes": 1885159424,
+      "agreement_with_full": {
+        "identical": true,
+        "differing_pixels": 0,
+        "max_abs_difference": 0
+      },
+      "tiff_sha256": "cc7eef4bc7aa02750e583f9e68c8e724acb95d2f147ccdb28b046e3b675f4fd8",
+      "receipt_sha256": "bdb3e4942ac88aa4997fbc6ee4797cee559654ec88a03fa06bf57bb01ab32d19",
+      "wall_sha256": "58bf7ab0c547ad01af4638f17b3128d93c6786441cf906116e07cbc9e1e099a2"
+    },
+    {
+      "key": "PHerc0814-212701.1.fresh",
+      "order": 11,
+      "surface": "PHerc0814-212701",
+      "version": 1,
+      "method": "fresh",
+      "wall_seconds": 56.673568708007224,
+      "seconds_zarr_to_tiff": 55.34773816699453,
+      "mode": "metal_stem",
+      "tiles_total": 735,
+      "nonempty_tiles": 595,
+      "tiles_computed": 595,
+      "tiles_hits": null,
+      "tiles_invalidated": null,
+      "tiles_selected": null,
+      "pixels_rewritten": null,
+      "tiff_file_bytes": 28152122,
+      "receipt_file_bytes": 1065,
+      "cache_bytes": null,
+      "peak_rss_bytes": 1952481280,
+      "agreement_with_full": null,
+      "tiff_sha256": "cc7eef4bc7aa02750e583f9e68c8e724acb95d2f147ccdb28b046e3b675f4fd8",
+      "receipt_sha256": "3e3e2ddb66ccb9c679460bacfe356dd6e3cb23937aa8af2a5ffba7612af9d8d5",
+      "wall_sha256": "32e79418d1f64163292fb7c341ab09deb5226629eafc390eae73790d635dec60"
+    },
+    {
+      "key": "PHerc0841-w00.2.update",
+      "order": 12,
+      "surface": "PHerc0841-w00",
+      "version": 2,
+      "method": "update",
+      "wall_seconds": 5.210969584004488,
+      "seconds_zarr_to_tiff": 3.847075625002617,
+      "mode": "update",
+      "tiles_total": 504,
+      "nonempty_tiles": 453,
+      "tiles_computed": 32,
+      "tiles_hits": null,
+      "tiles_invalidated": 8,
+      "tiles_selected": 32,
+      "pixels_rewritten": 663552,
+      "tiff_file_bytes": 20087322,
+      "receipt_file_bytes": 48332,
+      "cache_bytes": null,
+      "peak_rss_bytes": 1447477248,
+      "agreement_with_full": {
+        "identical": true,
+        "differing_pixels": 0,
+        "max_abs_difference": 0
+      },
+      "tiff_sha256": "51425a8c186fd32b62e3b704a45ace7f89de544b45d42c04ca60d52e2396d87f",
+      "receipt_sha256": "bbdd5ba1a7d5146449a4228a2ca0ddfcd4be218fd346f272332a1811fd0c78bd",
+      "wall_sha256": "d83889573f79b5976c4f7d5452f5258b05add3c93376c84d43dac4190cbce19d"
+    },
+    {
+      "key": "PHerc0841-w00.2.box",
+      "order": 13,
+      "surface": "PHerc0841-w00",
+      "version": 2,
+      "method": "box",
+      "wall_seconds": 27.00853433299926,
+      "seconds_zarr_to_tiff": 25.717418041007477,
+      "mode": "box",
+      "tiles_total": 504,
+      "nonempty_tiles": 453,
+      "tiles_computed": 270,
+      "tiles_hits": null,
+      "tiles_invalidated": 8,
+      "tiles_selected": 270,
+      "pixels_rewritten": 8773632,
+      "tiff_file_bytes": 20087322,
+      "receipt_file_bytes": 48333,
+      "cache_bytes": null,
+      "peak_rss_bytes": 1496203264,
+      "agreement_with_full": {
+        "identical": true,
+        "differing_pixels": 0,
+        "max_abs_difference": 0
+      },
+      "tiff_sha256": "51425a8c186fd32b62e3b704a45ace7f89de544b45d42c04ca60d52e2396d87f",
+      "receipt_sha256": "930091ed73c945c9044f65c596eaaa9c32e07d2d57f183f1738733cc389d1479",
+      "wall_sha256": "9a4987e644df8983ec6dd5c2ad4e05691e9348765cdbfbf1066a6a55c40ac2b1"
+    },
+    {
+      "key": "PHerc0841-w00.2.fresh",
+      "order": 14,
+      "surface": "PHerc0841-w00",
+      "version": 2,
+      "method": "fresh",
+      "wall_seconds": 44.27005300000019,
+      "seconds_zarr_to_tiff": 42.946930833000806,
+      "mode": "metal_stem",
+      "tiles_total": 504,
+      "nonempty_tiles": 453,
+      "tiles_computed": 453,
+      "tiles_hits": null,
+      "tiles_invalidated": null,
+      "tiles_selected": null,
+      "pixels_rewritten": null,
+      "tiff_file_bytes": 20087322,
+      "receipt_file_bytes": 1067,
+      "cache_bytes": null,
+      "peak_rss_bytes": 1597440000,
+      "agreement_with_full": null,
+      "tiff_sha256": "51425a8c186fd32b62e3b704a45ace7f89de544b45d42c04ca60d52e2396d87f",
+      "receipt_sha256": "3ecdbfed87ba3e9042a0151650d1b8d33a5065d391bed2db1694805ad4c5e03b",
+      "wall_sha256": "01e69b6916e685dc9f138e193be1ca2987784952042ac68e37bf83072468cb07"
+    },
+    {
+      "key": "PHerc0841-w00.2.cache",
+      "order": 15,
+      "surface": "PHerc0841-w00",
+      "version": 2,
+      "method": "cache",
+      "wall_seconds": 3.6305296659993473,
+      "seconds_zarr_to_tiff": 2.2511382910015527,
+      "mode": null,
+      "tiles_total": 504,
+      "nonempty_tiles": 453,
+      "tiles_computed": 8,
+      "tiles_hits": 445,
+      "tiles_invalidated": null,
+      "tiles_selected": null,
+      "pixels_rewritten": null,
+      "tiff_file_bytes": 20087322,
+      "receipt_file_bytes": 318,
+      "cache_bytes": 275462752,
+      "peak_rss_bytes": null,
+      "agreement_with_full": {
+        "identical": true,
+        "differing_pixels": 0,
+        "max_abs_difference": 0
+      },
+      "tiff_sha256": "51425a8c186fd32b62e3b704a45ace7f89de544b45d42c04ca60d52e2396d87f",
+      "receipt_sha256": "95de8509c7a8dd0f20f3aa75a2729fc85ddebf13128c43cd0463c8b17edf2581",
+      "wall_sha256": "cc2e50e6422b9f4469ad5efc14314da48ac53823c3e83961d9b6f605b81f2d0e"
+    },
+    {
+      "key": "PHerc0814-212701.2.cache",
+      "order": 16,
+      "surface": "PHerc0814-212701",
+      "version": 2,
+      "method": "cache",
+      "wall_seconds": 4.869072875007987,
+      "seconds_zarr_to_tiff": 3.4818113340006676,
+      "mode": null,
+      "tiles_total": 735,
+      "nonempty_tiles": 595,
+      "tiles_computed": 10,
+      "tiles_hits": 585,
+      "tiles_invalidated": null,
+      "tiles_selected": null,
+      "pixels_rewritten": null,
+      "tiff_file_bytes": 28152122,
+      "receipt_file_bytes": 319,
+      "cache_bytes": 359222304,
+      "peak_rss_bytes": null,
+      "agreement_with_full": {
+        "identical": true,
+        "differing_pixels": 0,
+        "max_abs_difference": 0
+      },
+      "tiff_sha256": "d80817d8c6c7581bae834ead1b4c54132dcbb97f61a8bdc1d7f34224bdb1e4c8",
+      "receipt_sha256": "d41abeae79874a931f46f78a25d70220a83fb48c9130cb7ace01bf58e3fa573e",
+      "wall_sha256": "85f7b2745b44ec4b38ae542766995a55f8f6a8f27425bd7731e840b00d8e9e8f"
+    },
+    {
+      "key": "PHerc0814-212701.2.fresh",
+      "order": 17,
+      "surface": "PHerc0814-212701",
+      "version": 2,
+      "method": "fresh",
+      "wall_seconds": 56.38917174999369,
+      "seconds_zarr_to_tiff": 54.96348770799523,
+      "mode": "metal_stem",
+      "tiles_total": 735,
+      "nonempty_tiles": 595,
+      "tiles_computed": 595,
+      "tiles_hits": null,
+      "tiles_invalidated": null,
+      "tiles_selected": null,
+      "pixels_rewritten": null,
+      "tiff_file_bytes": 28152122,
+      "receipt_file_bytes": 1066,
+      "cache_bytes": null,
+      "peak_rss_bytes": 1831010304,
+      "agreement_with_full": null,
+      "tiff_sha256": "d80817d8c6c7581bae834ead1b4c54132dcbb97f61a8bdc1d7f34224bdb1e4c8",
+      "receipt_sha256": "9a1c6aca6faf161741f8e96a5fee93773a82813199746229e0123acd686e2ee3",
+      "wall_sha256": "44a71d26114475c11646513d611acf1dd5d298605e34877112b8f9c8e051549b"
+    },
+    {
+      "key": "PHerc0814-212701.2.box",
+      "order": 18,
+      "surface": "PHerc0814-212701",
+      "version": 2,
+      "method": "box",
+      "wall_seconds": 32.94739504199242,
+      "seconds_zarr_to_tiff": 31.153133041996625,
+      "mode": "box",
+      "tiles_total": 735,
+      "nonempty_tiles": 595,
+      "tiles_computed": 334,
+      "tiles_hits": null,
+      "tiles_invalidated": 10,
+      "tiles_selected": 375,
+      "pixels_rewritten": 12386304,
+      "tiff_file_bytes": 28152122,
+      "receipt_file_bytes": 67695,
+      "cache_bytes": null,
+      "peak_rss_bytes": 1847017472,
+      "agreement_with_full": {
+        "identical": true,
+        "differing_pixels": 0,
+        "max_abs_difference": 0
+      },
+      "tiff_sha256": "d80817d8c6c7581bae834ead1b4c54132dcbb97f61a8bdc1d7f34224bdb1e4c8",
+      "receipt_sha256": "73d67f70b57b882fa2621a8f4d32da9dfd15225eab67f5822067da9977847ab7",
+      "wall_sha256": "39176b7d9a12821790edc5296459664c30ed63fede27be1ebc474079ed7cb5b8"
+    },
+    {
+      "key": "PHerc0814-212701.2.update",
+      "order": 19,
+      "surface": "PHerc0814-212701",
+      "version": 2,
+      "method": "update",
+      "wall_seconds": 5.834035790991038,
+      "seconds_zarr_to_tiff": 4.0303552910045255,
+      "mode": "update",
+      "tiles_total": 735,
+      "nonempty_tiles": 595,
+      "tiles_computed": 36,
+      "tiles_hits": null,
+      "tiles_invalidated": 10,
+      "tiles_selected": 36,
+      "pixels_rewritten": 774144,
+      "tiff_file_bytes": 28152122,
+      "receipt_file_bytes": 67694,
+      "cache_bytes": null,
+      "peak_rss_bytes": 1792638976,
+      "agreement_with_full": {
+        "identical": true,
+        "differing_pixels": 0,
+        "max_abs_difference": 0
+      },
+      "tiff_sha256": "d80817d8c6c7581bae834ead1b4c54132dcbb97f61a8bdc1d7f34224bdb1e4c8",
+      "receipt_sha256": "57d600e7bf0d3b24f01c74bef53ee58964ca9768444c577aeb9b7c9ebbd20f1d",
+      "wall_sha256": "e8e2fd8f4e4edcd22bb1de5cb74e18ed6dcde46b5f682e0cd0480815b1e9a2c3"
+    }
+  ],
+  "verification": {
+    "runs": 20,
+    "schedule_order_checked": true,
+    "inputs_rehashed": 6,
+    "ignored_hidden_output_files": [],
+    "code": {
+      "tilecache.py": "c3b81e6f759a250a92aa059997b8b197c7bd2e2cf25c92efcf83b9153deca36a",
+      "normalize.py": "ca801d402bc8770000f4a255ad06d852e47f21284d4e6e65eed553d202bac72c",
+      "reader.py": "bed0739c5122f6bf3bda55cce67b998a6e90258e7f51e021901793ac694d5550",
+      "refresh_score.py": "47fb847fae211617dc5b1dcbdfcf7af66b9274f3344d6cfa223303da2bae01d9",
+      "refresh.py": "71e78a91bcabc79b32a774efd34a52afd60ac6e129c52cf6dbf854224e8e0d0b",
+      "infer.py": "500caa1909d541f223d1f22aa25fe0f7b66b593b3052f9840293316c42a5dccc",
+      "metal.py": "a19e36e6f52ba9d6d8e4674f7186fb1ad43e587b8aa3c7e899372cd16f5aba3f",
+      "refresh_bench.py": "283c8e6cc9eec3ba43ac0797433eb1cb48c054136c12780babe3d5eb6b7fece9"
+    }
+  },
+  "environment": {
+    "benchmark": {
+      "python": "3.12.9",
+      "torch": "2.15.0",
+      "numpy": "2.5.4",
+      "zarr": "3.4.2",
+      "pillow": "13.0.0",
+      "macos": "27.3",
+      "machine": "arm64",
+      "processor": "Apple M4",
+      "fast_math": "",
+      "prefer_metal": ""
+    },
+    "scoring": {
+      "python": "3.12.9",
+      "torch": "2.15.0",
+      "numpy": "2.5.4",
+      "zarr": "3.4.2",
+      "pillow": "13.0.0",
+      "macos": "27.3",
+      "machine": "arm64",
+      "processor": "Apple M4",
+      "fast_math": "",
+      "prefer_metal": ""
+    },
+    "scoring_same_as_benchmark": true
+  }
+}
