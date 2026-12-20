@@ -1,0 +1,319 @@
+{
+  "check": "focus_device",
+  "schema": 1,
+  "verdict": "PASS",
+  "failed_rules": [],
+  "rules": {
+    "R0_fixture": true,
+    "R1_reference": true,
+    "R2_cold_reduced": true,
+    "R3_move_flush": true,
+    "R4_return": true,
+    "R5_exact": true,
+    "R6_totals": true
+  },
+  "ink_trivial_in_requests": false,
+  "device": "mps",
+  "scope": "smoke test only: MPS has no deterministic mode, so an R5 mismatch cannot be told apart from MPS noise; the CPU run is the only deterministic Mac reference",
+  "settings": {
+    "deterministic_algorithms": false,
+    "torch_threads": 4,
+    "inference_mode": true,
+    "batch": 1,
+    "dtype": "float32",
+    "forward": "metal_stem + network (MPS)"
+  },
+  "hardware": {
+    "system": "Darwin",
+    "kernel": "27.3.0",
+    "machine": "arm64",
+    "logical_cpus": 10,
+    "wsl2": false,
+    "macos": "27.3",
+    "cpu": "arm",
+    "memory_bytes": 17179869184,
+    "mps": {
+      "available": true,
+      "built": true
+    }
+  },
+  "versions": {
+    "python": "3.12.9",
+    "torch": "2.15.0",
+    "numpy": "2.5.4",
+    "pillow": "13.0.0",
+    "scipy": "1.18.1",
+    "torch_cuda": null
+  },
+  "inputs": {
+    "nodes": [
+      30,
+      34
+    ],
+    "pixels_hw": [
+      600,
+      680
+    ],
+    "ct_zyx": [
+      192,
+      288,
+      320
+    ],
+    "chunks": 18,
+    "mesh_xyz_sha256": "f74fcf4e7879a4a821d0f50c0d10cbd55943a4644ea61afb285213c3c69d3e25",
+    "mesh_ids_sha256": "90ab0275bb5481acff1a2510404b72ff9e9de33515814ca8f9081698dcef0a93",
+    "ct_sha256": "05869b8d0a88a5e7d1fbe3454ec2705444bf99b97ca8ce46e83ccb8f6827b862",
+    "checkpoint_sha256": "ea405417450abd8ace1b8ff79ebce3adb646c5e48ab95da46844d77efe984d8a"
+  },
+  "reference": {
+    "tiles_total": 9,
+    "computed": 9,
+    "forward_calls": 9,
+    "chunk_keys": 9,
+    "ink_shape": [
+      600,
+      680
+    ],
+    "slab_shape": [
+      17,
+      600,
+      680
+    ],
+    "ink_sha256": "8d7c83c29f04d4b5a8091b84ee401a7ff831d636722b165c0bce7af902ecfaa9",
+    "center_sha256": "69ec770c0dd007eddcf2ab28fece3087cf64b69b50bc83c060b6d47927d90da4",
+    "ink_unique": 133,
+    "ink_min": 67,
+    "ink_max": 199
+  },
+  "requests": [
+    {
+      "name": "A_cold",
+      "window": [
+        0,
+        0,
+        180,
+        180
+      ],
+      "plan": {
+        "tiles": [
+          [
+            0,
+            0
+          ]
+        ],
+        "keys": [
+          "1/0/0",
+          "1/0/1",
+          "1/1/0",
+          "1/1/1"
+        ],
+        "needed": [
+          "1/0/0",
+          "1/0/1",
+          "1/1/0",
+          "1/1/1"
+        ],
+        "missing": [
+          [
+            0,
+            0
+          ]
+        ]
+      },
+      "stats": {
+        "tiles": 1,
+        "calls": 1,
+        "hits": 0,
+        "empty": 0,
+        "keys": [
+          "1/0/0",
+          "1/0/1",
+          "1/1/0",
+          "1/1/1"
+        ],
+        "fresh_empty_origins": []
+      },
+      "counted": {
+        "forward_calls": 1,
+        "fetch_calls": 1,
+        "fetched": [
+          [
+            "1/0/0",
+            "1/0/1",
+            "1/1/0",
+            "1/1/1"
+          ]
+        ]
+      },
+      "ink_sha256": "40a4156e852eb9f2a968460b4626336dcdf110ce7d6dcba39707cb58285a94ec",
+      "center_sha256": "ec2a03cb5493a7e2f097a891904e66f45ccf13f656700ab6d7d2cfe7c7e2ea09",
+      "reference_ink_sha256": "40a4156e852eb9f2a968460b4626336dcdf110ce7d6dcba39707cb58285a94ec",
+      "reference_center_sha256": "ec2a03cb5493a7e2f097a891904e66f45ccf13f656700ab6d7d2cfe7c7e2ea09",
+      "ink_vs_reference": {
+        "equal": true,
+        "mismatched_pixels": 0,
+        "max_abs_diff": 0
+      },
+      "center_vs_reference": {
+        "equal": true,
+        "mismatched_pixels": 0,
+        "max_abs_diff": 0
+      }
+    },
+    {
+      "name": "B_move_overlap_flush",
+      "window": [
+        120,
+        40,
+        560,
+        140
+      ],
+      "plan": {
+        "tiles": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            192
+          ],
+          [
+            0,
+            296
+          ]
+        ],
+        "keys": [
+          "1/0/0",
+          "1/0/1",
+          "1/0/2",
+          "1/1/0",
+          "1/1/1",
+          "1/1/2"
+        ],
+        "needed": [
+          "1/0/0",
+          "1/0/1",
+          "1/0/2",
+          "1/1/0",
+          "1/1/1",
+          "1/1/2"
+        ],
+        "missing": [
+          [
+            0,
+            192
+          ],
+          [
+            0,
+            296
+          ]
+        ]
+      },
+      "stats": {
+        "tiles": 3,
+        "calls": 2,
+        "hits": 1,
+        "empty": 0,
+        "keys": [
+          "1/0/0",
+          "1/0/1",
+          "1/0/2",
+          "1/1/0",
+          "1/1/1",
+          "1/1/2"
+        ],
+        "fresh_empty_origins": []
+      },
+      "counted": {
+        "forward_calls": 2,
+        "fetch_calls": 1,
+        "fetched": [
+          [
+            "1/0/0",
+            "1/0/1",
+            "1/0/2",
+            "1/1/0",
+            "1/1/1",
+            "1/1/2"
+          ]
+        ]
+      },
+      "ink_sha256": "1ff7f02d5f27e418b2cd4e5ee8190390aabf9233b31e9da75c86ec4a5c79dae4",
+      "center_sha256": "a2434fb72a8f98756cf7fe0a5a82849a08963e68e82e0aae2508fb9552a5efe9",
+      "reference_ink_sha256": "1ff7f02d5f27e418b2cd4e5ee8190390aabf9233b31e9da75c86ec4a5c79dae4",
+      "reference_center_sha256": "a2434fb72a8f98756cf7fe0a5a82849a08963e68e82e0aae2508fb9552a5efe9",
+      "ink_vs_reference": {
+        "equal": true,
+        "mismatched_pixels": 0,
+        "max_abs_diff": 0
+      },
+      "center_vs_reference": {
+        "equal": true,
+        "mismatched_pixels": 0,
+        "max_abs_diff": 0
+      }
+    },
+    {
+      "name": "C_return",
+      "window": [
+        0,
+        0,
+        180,
+        180
+      ],
+      "plan": {
+        "tiles": [
+          [
+            0,
+            0
+          ]
+        ],
+        "keys": [
+          "1/0/0",
+          "1/0/1",
+          "1/1/0",
+          "1/1/1"
+        ],
+        "needed": [],
+        "missing": []
+      },
+      "stats": {
+        "tiles": 1,
+        "calls": 0,
+        "hits": 1,
+        "empty": 0,
+        "keys": [],
+        "fresh_empty_origins": []
+      },
+      "counted": {
+        "forward_calls": 0,
+        "fetch_calls": 0,
+        "fetched": []
+      },
+      "ink_sha256": "40a4156e852eb9f2a968460b4626336dcdf110ce7d6dcba39707cb58285a94ec",
+      "center_sha256": "ec2a03cb5493a7e2f097a891904e66f45ccf13f656700ab6d7d2cfe7c7e2ea09",
+      "reference_ink_sha256": "40a4156e852eb9f2a968460b4626336dcdf110ce7d6dcba39707cb58285a94ec",
+      "reference_center_sha256": "ec2a03cb5493a7e2f097a891904e66f45ccf13f656700ab6d7d2cfe7c7e2ea09",
+      "ink_vs_reference": {
+        "equal": true,
+        "mismatched_pixels": 0,
+        "max_abs_diff": 0
+      },
+      "center_vs_reference": {
+        "equal": true,
+        "mismatched_pixels": 0,
+        "max_abs_diff": 0
+      }
+    }
+  ],
+  "totals": {
+    "focus_forward_calls": 3,
+    "focus_fetch_calls": 2,
+    "focus_fetched_keys": 10,
+    "reference_forward_calls": 9,
+    "reference_chunk_keys": 9
+  },
+  "cuda_memory": null,
+  "peak_rss_bytes": 830144512
+}

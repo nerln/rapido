@@ -1,0 +1,167 @@
+{
+  "format": "mesh_session/1",
+  "index": 0,
+  "kind": "initial",
+  "label": null,
+  "device": "mps",
+  "checkpoint_sha256": "ea405417450abd8ace1b8ff79ebce3adb646c5e48ab95da46844d77efe984d8a",
+  "previous": null,
+  "input": {
+    "files_sha256": {
+      "meta.json": "0bcb69a35e6fc1820e0a747c54536cb66bf4071d9db49b4399c83ddd671da924",
+      "x.tif": "c4829e96e5bfcee53fddcf12973f530363a77597054004b600b744ce88331170",
+      "y.tif": "910f1a0af5a10ced06543a2fa43895e22a18c6289b40176a091f7ddb3c06c93a",
+      "z.tif": "8279ac1bd66569eb23a96e19629ee7666cecfd9629869c294e9df5cefe96ab43"
+    },
+    "decoded_xyz_sha256": "6d2caab4bfb44e59f6e2ff72c6e7ad9a41f7626ae673ac4b354360a8b1eb789d",
+    "grid_hw": [
+      128,
+      336
+    ],
+    "valid_nodes": 15329,
+    "partial_invalid_nodes": 0,
+    "scale_source": "metadata",
+    "median_step_voxels": 19.829839821650452,
+    "bbox_xyz": [
+      [
+        3993.384765625,
+        3331.63671875,
+        9503.1416015625
+      ],
+      [
+        5984.6650390625,
+        5263.2216796875,
+        11004.494140625
+      ]
+    ],
+    "frame_meta_sha256": "933eb8e18de601ca50abbc081b65f51ee2e3d3c8567e6a71ee3469cfc496ea3d",
+    "valid_cells": 14998,
+    "same_path_as": [],
+    "content_changed_since_last_use": null
+  },
+  "frame": null,
+  "cells": {
+    "total": 42545,
+    "rerendered": 14998,
+    "valid_before": 0,
+    "valid_after": 14998,
+    "appeared": 14998,
+    "disappeared": 0
+  },
+  "tiles": {
+    "total": 442,
+    "invalidated": 442,
+    "calls": 214,
+    "cache_bytes": 126222336
+  },
+  "pixels": {
+    "output": 17203200
+  },
+  "ct": {
+    "zarray_sha256": "da501230c845ddebe3317941e12a90452f7f14c75f75b1e34ee43c1133c613e4",
+    "shape_zyx": [
+      17998,
+      8595,
+      8595
+    ],
+    "level": "array path",
+    "chunks_required": 699,
+    "chunks_new": 699,
+    "chunks_mapped": 699,
+    "chunk_keys_sha256": "5ea6a918cde295679a9d73d17a0388463d99bc6807ed2d4e58069a0c3f077123",
+    "new_chunk_keys": [
+      "74/30/41",
+      "74/30/42",
+      "74/31/39",
+      "74/31/40",
+      "74/31/41",
+      "74/31/42",
+      "74/31/43",
+      "74/31/44",
+      "74/31/45",
+      "74/32/34",
+      "74/32/35",
+      "74/32/36",
+      "74/32/37",
+      "74/32/38",
+      "74/32/39",
+      "74/32/40",
+      "74/32/43",
+      "74/32/44",
+      "74/32/45",
+      "74/32/46"
+    ],
+    "mapped_content_sha256": "074ea300fb20ce35a763e9cfd8623ee9ee71b8fb0cd1c3061960a56adc2fa853"
+  },
+  "timing": {
+    "prepare_s": 0.10145173909404548,
+    "hash_s": 2.878326760903292,
+    "render_s": 0.17673458300123457,
+    "ink_s": 25.93114783299825,
+    "total_s": 26.107882415999484,
+    "synchronized": true,
+    "excluded": [
+      "surface decoding, file hashing and stability checks",
+      "layout pre-pass, chunk inventory and mapping (prepare_s)",
+      "CT chunk content hashing (hash_s)",
+      "model load and warm-up",
+      "slab/image SHA-256, TIFF encoding, decode round trip, report writing",
+      "--check full render, blend and tile counts (check_s)"
+    ]
+  },
+  "checksums": {
+    "slab": "386a5a19c8b36d779ba53a4455a9a88eb9d716318bcdc457e73ddcc1ad84daf2",
+    "image": "8f255cf827cefd5c2a18320fb01d378d0e45cb90317f3a65d5efcaf34b84d237"
+  },
+  "memory": {
+    "estimated_peak_bytes": 2435448832,
+    "limit_bytes": 12884901888,
+    "physical_bytes": 17179869184,
+    "rss_peak_bytes": 1747320832
+  },
+  "options": {
+    "check": false,
+    "assume_scale_20": false,
+    "hash_ct": true,
+    "max_chunks": 50000
+  },
+  "verified": false,
+  "warnings": [],
+  "checks": {
+    "map_tif_roundtrip": true
+  },
+  "code_sha256": {
+    "mesh/compile.sh": "d4a972a47401b901a6a5271e43147bc56de4f1ff36677ed96c59821e63682849",
+    "mesh/layout.py": "c834a577c3d8cd23f2609db5c9e79263a5afcc91aadbd10a7aa2ac2ca7e106b4",
+    "mesh/mesh_ink.py": "0803db43f26f40921de568cab0594d962e792c607a87fe1fb4c3bb2c162210b4",
+    "mesh/mesh_pair.py": "49283a3e003290a0e60a0173034067d52b39fc2fdce3f76ed23bcc60cd2d3895",
+    "mesh/mesh_render.cpp": "087dc074ff6182c53ac91bea31d89d1fe25a690841f9670f832d81804d951636",
+    "mesh/mesh_render.dylib": "3ffa9f2f8fa2deedfd320cba26b1a204bb96c5b0ab2ea0276e6258c5e7e0c1ce",
+    "mesh/mesh_render.py": "f52b58e22cd8439ed6d5ef02cf598936e335641533703f5563cc1766db270ea0",
+    "mesh_session.py": "e831621a12324604819034375a27fa7058e5e682d83bae67c5b2a540e98c5327",
+    "rapido/__init__.py": "9934bf239082554ff7f7e18a55a8334970497c4d0662e59420c237806fc97034",
+    "rapido/infer.py": "500caa1909d541f223d1f22aa25fe0f7b66b593b3052f9840293316c42a5dccc",
+    "rapido/metal.py": "a19e36e6f52ba9d6d8e4674f7186fb1ad43e587b8aa3c7e899372cd16f5aba3f",
+    "rapido/normalize.py": "ca801d402bc8770000f4a255ad06d852e47f21284d4e6e65eed553d202bac72c",
+    "rapido/reader.py": "bed0739c5122f6bf3bda55cce67b998a6e90258e7f51e021901793ac694d5550"
+  },
+  "limitations": [
+    "Same coordinate frame is not provable: grid shape, scale, frame metadata keys and CT bounds are checked; surfaces from another volume or transform can pass.",
+    "Node (i, j) is assumed to be the same parameter location in every revision.",
+    "State lives only in this process. Each revision is diffed against the previous successful one.",
+    "CT immutability is checked by .zarray hash and inode/size/mtime of mapped chunks, not by re-hashing chunk content every revision. In-place writes preserving mtime are not detected.",
+    "Without --check, equality with a full re-render plus rapido.infer.blend is not verified. --check compares against the same kernel, not an independent sampler.",
+    "Ink maps are Reader V3 model outputs, not readings. Timings are single runs."
+  ],
+  "outputs": {
+    "map.tif": {
+      "sha256": "a62b3f97777f8c6ef7fa10c230e4ff0ca044a130c498fa24868383efe61788df",
+      "decoded_sha256": "8f255cf827cefd5c2a18320fb01d378d0e45cb90317f3a65d5efcaf34b84d237",
+      "shape": [
+        2560,
+        6720
+      ]
+    }
+  },
+  "ok": true
+}

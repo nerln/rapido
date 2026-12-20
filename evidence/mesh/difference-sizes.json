@@ -1,0 +1,46 @@
+{
+  "306": {
+    "at_least_1": {
+      "all": 2327529,
+      "outside": 742957
+    },
+    "at_least_2": {
+      "all": 1623080,
+      "outside": 288418
+    },
+    "at_least_8": {
+      "all": 681327,
+      "outside": 41756
+    },
+    "at_least_32": {
+      "all": 222096,
+      "outside": 235
+    },
+    "crosses_128": {
+      "all": 137740,
+      "outside": 9787
+    }
+  },
+  "343": {
+    "at_least_1": {
+      "all": 1876526,
+      "outside": 991968
+    },
+    "at_least_2": {
+      "all": 1243778,
+      "outside": 535693
+    },
+    "at_least_8": {
+      "all": 414500,
+      "outside": 144848
+    },
+    "at_least_32": {
+      "all": 46797,
+      "outside": 8140
+    },
+    "crosses_128": {
+      "all": 40562,
+      "outside": 12816
+    }
+  }
+}

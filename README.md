@@ -1,4 +1,101 @@
-# Rapido · preview depth changes on Herculaneum scrolls
+# Rapido · inspect ink predictions before rendering a full map
+
+**Choose a region on a registered papyrus surface and see the Reader V3 prediction for that region.** Rapido Focus starts with the surface and the original CT scan. It finds the blocks needed for that view, renders only the surrounding tiles and keeps the model's grid aligned to the complete surface. You can move to the next site without starting over.
+
+On an Apple M4, all 24 test windows matched the saved Rapido maps pixel for pixel. The first 640 × 640 view took **25 of 1,000 model calls on PHerc0306B and 30 of 342 on PHerc0343**. After visiting the other sites, returning to the first one took zero extra calls and zero extra CT blocks on each surface.
+
+[Try Focus on public CT](mesh/FOCUS.md) · [Methods and results](mesh/RESULTS.md) · [Saved records](evidence/focus/) · [All 24 views](figures/focus/index.html) · [Download the offline gallery](https://raw.githubusercontent.com/nerln/rapido/main/figures/focus/index.html)
+
+![First view on each surface, with CT, a prediction on a fresh grid, Focus and the difference from the full map side by side.](figures/focus/overview.png)
+
+*The last column shows how much the independent crop differs from the full map, amplified four times. These first views were fixed before testing. The raw surface frame can look mirrored. These are model outputs and do not establish legibility.*
+
+Save the gallery as `index.html` and open it locally. To check the numbers and all the displayed crops offline, use Python 3.12 with NumPy and Pillow. From the repository root run
+
+```sh
+python -I mesh/check_focus.py .
+python -I mesh/check_references.py .
+```
+
+The [full reference maps and centre CT planes](evidence/focus/references/) let you verify each crop without downloading a scan, loading a model or executing the gallery's JavaScript.
+
+## Inspect a repair or join
+
+- Check predictions over a repaired or newly joined area straight from the revised tifxyz.
+- Plan a window first. Focus reports the CT blocks it needs before fetching anything.
+- Visit a list of sites in order. Tiles that are already computed are reused, so overlapping and repeated views need fewer model calls.
+- Keep `ink.tif`, `ct.tif` and a receipt with the hash of every CT block read for each window.
+- Work from public S3 or from a partial local copy of a scan. The trial read local CT files.
+
+### First window and complete request lists
+
+| Surface | Windows | First window · model calls | First window · CT blocks | All windows · model calls | All windows · unique CT blocks | Repeat of first window | Pixels differing from full map |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| PHerc0306B · right-end repair | 6 | 25 / 1,000 (2.5%) | 201 / 4,045 (5.0%) | 120 / 1,000 (12.0%) | 796 / 4,045 (19.7%) | 0 calls · 0 blocks | 0 |
+| PHerc0343 · sites 1–18 | 18 | 30 / 342 (8.8%) | 175 / 973 (18.0%) | 191 / 342 (55.8%) | 759 / 973 (78.0%) | 0 calls · 0 blocks | 0 |
+
+Each denominator comes from the saved full map. Model calls count its nonempty tiles. CT blocks count every block under the whole revised surface. The windows reused 30 of 150 tiles on PHerc0306B and 335 of 532 on PHerc0343. The repeat was one extra request at the end and is not included in the totals. The centre CT plane of every window also matched the saved full render.
+
+[Per-window records](figures/focus/summary.json) include every site, including the weak predictions. The 18 locations on the joined PHerc0343 surface follow the published box coordinates, whose registration we have not independently verified. The six PHerc0306B windows sample the bounding box of a right-end repair before final flattening.
+
+**What the evidence covers.** Both surfaces had saved full maps from 18 December. We fixed the windows and checks locally before one attempt on the same Mac, with the same renderer, Reader V3 weights and MPS settings. A second program checked the saved outputs against the original TIFFs. The model grid and cache explain the lower call counts. On PHerc0343 the requests touched 532 tiles but only 197 distinct ones. Six distinct tiles were empty. The other 191 needed one call each. See the [frozen protocol](evidence/focus/protocol/PLAN.md) and [audit](evidence/focus/audit.json).
+
+### What changes when you crop first?
+
+A simpler approach renders only the visible window and runs Reader V3 on a new grid inside it. We ran this independent crop on the same 24 windows with the same renderer, weights and CT samples. Its centre CT plane matched exactly on every window. Its predictions did not.
+
+| Surface | Window pixels compared | Differing from full map | Differing by 8+ levels | Largest difference | Crop model calls · Focus | Crop unique CT blocks · Focus |
+|---|---:|---:|---:|---:|---:|---:|
+| PHerc0306B | 2,457,600 | 2,078,734 (84.6%) | 321,980 (13.1%) | 97 | 54 · 120 | 476 · 796 |
+| PHerc0343 | 7,372,800 | 6,466,749 (87.7%) | 1,344,061 (18.2%) | 77 | 162 · 191 | 561 · 759 |
+
+The pixels compared are 409,600 per window, added up over all windows. Windows overlap, so a pixel inside two windows counts twice. The threshold of 8 levels out of 255 was set before the run and is only descriptive. These numbers show how much cropping changes the output. They do not show which output is closer to the ink. The crop needed fewer model calls and fewer CT blocks, because it runs 9 tiles per window with no surrounding context. Focus pays for that context in order to equal the full map.
+
+### Costs and limits
+
+- Each 640 × 640 window touched 25 to 36 Reader V3 tiles, compared with 9 for the independent crop.
+- Costs grow as requests spread out. The 18 PHerc0343 windows covered 26.1% of the map area but used 55.8% of the full model calls and 78.0% of the CT blocks. The 6 PHerc0306B windows covered 6.0% of the map and used 12.0% of the calls and 19.7% of the blocks.
+- Counting repeats, PHerc0343 needed 1,577 block reads across 759 distinct blocks. That exceeds the 973 distinct blocks under the whole surface. PHerc0306B needed 1,182 reads across 796 distinct blocks. Model tiles stay cached, but adjacent tiles can read the same CT block again.
+- The 6 PHerc0306B windows covered 68% of the repair’s bounding box and left the rest unviewed.
+- A missing CT block stops the request. It is never filled with zeros. Masked scans can omit blocks near their edges.
+- Focus takes one registered chart per process. Compare MPS outputs only on the same device and software.
+- [Synthetic checks](mesh/DEVICE.md) passed on CPU, MPS and CUDA. The separate [real-data CUDA check](mesh/TRANSFER.md) stopped before comparison on the second view. The results above are from MPS.
+- We did not time Focus. Ink accuracy, legibility and benefit to human reading remain untested. Viewing a site does not validate the submission it came from.
+
+### Prior work and credits
+
+[ink-sdk](https://github.com/LimeGS/ink-sdk#reader-v3-roi-in-parent-surface-coordinates) and [Villa #2169](https://github.com/ScrollPrize/villa/pull/2169) already support related region workflows. Focus combines selective CT reads from a registered mesh, rendering, global-grid prediction and reuse across windows. The independent crop above is an internal comparison. We have no head-to-head measurements for Focus against either project or inkrs.
+
+The PHerc0343 joined surface and site boxes come from [Nieuwlaar/pherc343-first-letters](https://github.com/Nieuwlaar/pherc343-first-letters/tree/e8370f1f88a211166056df62ea6fcfffe4a1063e). The PHerc0306B source geometry and right-end repair come from [SirProdigle/pherc0306b-first-letters](https://github.com/SirProdigle/pherc0306b-first-letters/tree/7e40c10c231b8ebe4c9ce6dbc92e4f931bee1ab3). The PHerc0306B surface in the test is our reconstruction from those inputs. Visiting these sites neither validates nor reproduces either submission. The credited projects have not reviewed these outputs. See [credit and licence](mesh/FOCUS.md#credit-and-licence) for the terms of the gallery images.
+
+## Update an ink map after a surface edit
+
+Give Rapido the next version of a surface. It resamples the CT where the geometry changed, reruns Reader V3 on the affected tiles and returns a complete prediction TIFF. We replayed two published geometry edits from reconstructed starting surfaces. **Rapido used 97 of 1,000 model calls on PHerc0306B and 77 of 342 on PHerc0343. Every output pixel matched a fresh calculation.**
+
+[Try a session on a Mac](mesh/SESSION.md) · [Download the offline comparisons](figures/mesh/gallery.html) · [Inspect the two replays](mesh/REPLAY.md) · [Open the depth editor](LIVE.md#open-the-editor)
+
+![Two surface revisions, each with matching before and after CT crops, Reader V3 predictions and a map of changed pixels.](figures/mesh/overview.png)
+
+*Gold marks changed predictions where all 17 CT samples at that pixel stayed identical. Teal marks changes where the input also changed. Each 512 × 512 view was chosen after the experiment for close to half changed input pixels, ignoring predictions. The measurements cover the complete grids.*
+
+| Published geometry replay | Full map | Updated / full model calls | Calls avoided | Different output pixels vs full |
+|---|---:|---:|---:|---:|
+| [PHerc0306B · right edge](evidence/mesh/306.json) | 38,122,000 px | 97 / 1,000 | 90.3% | 0 |
+| [PHerc0343 · seam](evidence/mesh/343.json) | 17,203,200 px | 77 / 342 | 77.5% | 0 |
+
+**Why update beyond the edit?** Predictions depend on nearby samples. Copying back only the pixels with changed CT input would miss 742,957 prediction changes on the first surface and 991,968 on the second. Of those missed changes, 61% and 46% were just one gray level. In a [descriptive check](evidence/mesh/difference-sizes.json), 41,756 and 144,848 of those differences reached at least eight levels out of 255.
+
+We used a fixed grid to replay other teams’ [right-edge correction before flattening and seam join](mesh/REPLAY.md). Our comparison starts with the previous map and predictions in memory. The reference resamples the whole revised surface and runs every nonempty tile with the same renderer and model. All 17 resampled planes also matched byte for byte.
+
+**Timing limitation.** The [automatic score](evidence/mesh/score.json) recorded PASS. The Mac [slept during both runs](evidence/mesh/sleep-all.log), and its timer pauses during sleep. The planned 2× wall-time threshold remains **unconfirmed**. Both processes finished without a restart or repeat. See [timer readings and qualifications](mesh/REPLAY.md#what-the-clock-measured). Ink accuracy, better segmentation and human reading remain untested.
+
+[Earlier work with cached tiles](https://github.com/Dayron-Flores/villa-ink-review-workflow/blob/main/training/PROOF.md) already showed exact updates on simulated changes. The new comparison starts from revised 3D coordinates and includes CT sampling across two complete surfaces. It does not measure Villa or inkrs.
+
+**Try a real export.** In a separate [session check on PHerc0343](mesh/SESSION.md#follow-a-real-export-on-pherc0343), we started from w047 alone on the destination grid. Loading the published joined tifxyz changed 7,198,119 prediction pixels and reproduced the saved full map. Loading the same export again required zero model calls.
+
+**Practical limits.** The session takes one registered chart at a time. Every CT chunk in its sampling bounds must be available locally and uncompressed at level zero. We stopped [preparing a native PHerc0172 pair](mesh/SESSION.md#sparse-ct-volumes) before the session began. A planned CT chunk was absent and our protocol ruled out filling it with zeros. The two replays used a separate benchmark driver with the same core. PHerc0306B needed 8.52 GB of scan blocks on disk and peak process RSS reached 5.48 GB. Changing the whole grid or re-flattening can erase the savings.
+
+## Preview a depth edit with Rapido Live
 
 Brush a local depth change, inspect the updated Reader V3 ink map and undo it. Once the first map was ready, median engine time per simulated depth edit was **0.74 s on PHerc0841 and 0.57 s on PHerc0814** on one Apple M4.
 

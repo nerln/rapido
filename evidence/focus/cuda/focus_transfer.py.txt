@@ -1,0 +1,446 @@
+"""Independent CUDA transfer check of focus.Focus on the published PHerc0343 joined mesh.
+
+    cd mesh && PYTHONPATH=.. python focus_transfer.py --checkpoint V3.pt --out FRESH_DIR
+
+Run once, only when the gates in TRANSFER.md hold. Downloads only the pinned joined tifxyz files
+(sources.json) and the official public CT .zarray plus the CT blocks under three 640x640 windows
+(A cold, B moved, A again) into a fresh cache inside FRESH_DIR. Each block is checked against
+343-ct.json before use. Focus output is compared byte for byte with an independent oracle on the
+same device: global layout, a localized 17-plane slab over the covering tiles rendered with
+Volume._render from the fetched blocks only, infer.prepare per tile, the same forward, and its own
+y-major blending. No full-surface inference. Nothing is retried, overwritten or deleted.
+Exit codes: 0 PASS, 1 FAIL / INCONCLUSIVE / error (outputs kept), 2 refused before any output.
+"""
+import argparse
+import hashlib
+import io
+import json
+import os
+import re
+import sys
+import warnings
+from pathlib import Path
+
+import numpy as np
+
+SCHEMA = 1
+HERE = Path(__file__).resolve().parent
+SURFACE = "raw/343/concat_w047-w048_R5B2_z9500-11000.tifxyz/"
+SURFACE_FILES = ("meta.json", "x.tif", "y.tif", "z.tif")
+ZARRAY = "ct/343/.zarray"
+SIDE = 640
+A, B = (4897, 549, SIDE, SIDE), (4549, 578, SIDE, SIDE)        # x, y, w, h
+WINDOWS = (("A_cold", A), ("B_move", B), ("C_return", A))
+MAX_BLOCKS = MAX_DOWNLOADS = 350
+SIZE = 128 ** 3
+PIX, MID, TILE = 20, 8, 384
+RECORD_KEYS = {"bytes", "etag", "path", "sha256", "url", "zero_fill"}
+KEY_RE = re.compile("/".join(["(0|[1-9][0-9]{0,8})"] * 3))
+STAGE = ["start"]
+
+
+class Refused(Exception):
+    """A preregistered precondition failed (messages never hold paths)."""
+
+
+def need(ok, msg):
+    if not ok:
+        raise Refused(msg)
+
+
+def sha(data):
+    return hashlib.sha256(data).hexdigest()
+
+
+def asha(a):
+    return sha(np.ascontiguousarray(a).tobytes())
+
+
+def hexdigest(v, n):
+    return type(v) is str and re.fullmatch(f"[0-9a-f]{{{n}}}", v) is not None
+
+
+def stage(name):
+    STAGE[0] = name
+    print("stage", name, flush=True)
+
+
+# ------------------------------------------------------------------ pinned inputs
+
+def load_pins(strict_json):
+    src = strict_json((HERE / "sources.json").read_bytes())
+    need(type(src) is list and all(type(e) is dict and set(e) == {"path", "url", "sha256", "bytes"} for e in src),
+         "sources.json schema")
+    by = {e["path"]: e for e in src}
+    need(len(by) == len(src), "duplicate path in sources.json")
+
+    def pin(path, prefix, suffix):
+        e = by.get(path)
+        need(e is not None and type(e["url"]) is str and e["url"].startswith(prefix) and e["url"].endswith(suffix)
+             and type(e["bytes"]) is int and 0 < e["bytes"] <= 1 << 24 and hexdigest(e["sha256"], 64),
+             f"missing or invalid pin {path}")
+        return e
+    surface = {n: pin(SURFACE + n, "https://raw.githubusercontent.com/", "/" + n) for n in SURFACE_FILES}
+    zpin = pin(ZARRAY, "https://vesuvius-challenge-open-data.s3.us-east-1.amazonaws.com/", "/0/.zarray")
+    base = zpin["url"][:-len("/.zarray")]
+    recs = strict_json((HERE / "343-ct.json").read_bytes())
+    need(type(recs) is list and recs, "343-ct.json schema")
+    records = {}
+    for r in recs:
+        need(type(r) is dict and set(r) == RECORD_KEYS and type(r["path"]) is str
+             and r["path"].startswith("ct/343/"), "343-ct.json schema")
+        k = r["path"][len("ct/343/"):]
+        need(KEY_RE.fullmatch(k) is not None and k not in records and r["url"] == f"{base}/{k}"
+             and type(r["bytes"]) is int and r["bytes"] == SIZE and r["zero_fill"] is False
+             and hexdigest(r["etag"], 32) and hexdigest(r["sha256"], 64), f"343-ct.json record {k!r} invalid")
+        records[k] = r
+    return surface, zpin, base, records
+
+
+def download(session, e):
+    """One GET of a pinned file, no redirects or retries; size and SHA-256 checked before use."""
+    with session.get(e["url"], stream=True, allow_redirects=False, timeout=(10, 60),
+                     headers={"Accept-Encoding": "identity"}) as r:
+        need(r.status_code == 200, f"HTTP {r.status_code} for a pinned surface file")
+        need(r.headers.get("Content-Encoding", "identity").lower() == "identity", "unexpected Content-Encoding")
+        need(r.headers.get("Content-Length", str(e["bytes"])) == str(e["bytes"]), "Content-Length differs from pin")
+        data = bytearray()
+        for block in r.iter_content(1 << 16):
+            data += block
+            need(len(data) <= e["bytes"], "body larger than pinned")
+    need(len(data) == e["bytes"] and sha(data) == e["sha256"], "pinned size or SHA-256 mismatch")
+    return bytes(data)
+
+
+# ------------------------------------------------------------------ providers and oracle
+
+class Fetcher:
+    """CT provider wrapper: only proposed keys, each once, hashed independently against 343-ct.json."""
+
+    def __init__(self, source, records):
+        self.source, self.records, self.allowed = source, records, set()
+        self.calls, self.chunks, self.digests = [], {}, {}
+
+    def __call__(self, keys):
+        keys = list(keys)
+        self.calls.append(keys)
+        need(keys and len(set(keys)) == len(keys) and set(keys) <= self.allowed
+             and not set(keys) & set(self.chunks), "unplanned, duplicate or repeated CT key request")
+        need(len(self.chunks) + len(keys) <= MAX_BLOCKS, "CT block cap exceeded")
+        got = self.source(keys)
+        need(type(got) is dict and set(got) == set(keys), "CT source returned other keys")
+        for k in keys:
+            a = got[k]
+            need(isinstance(a, np.ndarray) and a.dtype == np.uint8 and a.size == SIZE, f"CT block {k} malformed")
+            d = asha(a)
+            need(d == self.records[k]["sha256"], f"CT block {k} differs from its 343-ct.json record")
+            self.chunks[k], self.digests[k] = a, d
+        return got
+
+
+def covering(win, height, width):
+    """Global tile origins under a window, y-major, flush tiles included."""
+    from rapido import infer
+    x, y, w, h = win
+    rows = [t for t in infer.starts(height) if t < y + h and t + TILE > y]
+    cols = [t for t in infer.starts(width) if t < x + w and t + TILE > x]
+    return [[r, c] for r in rows for c in cols]
+
+
+def keys_for(geo, tiles, shape):
+    """CT keys of the valid global cells under the given tiles."""
+    from layout import chunk_keys
+    pts, nrm, valid = geo
+    sel = np.zeros(valid.shape, bool)
+    for r, c in tiles:
+        sel[r // PIX:-(-(r + TILE) // PIX), c // PIX:-(-(c + TILE) // PIX)] = True
+    sel &= valid
+    return sorted(chunk_keys([(pts, nrm, sel)], shape)) if sel.any() else []
+
+
+def oracle(geo, shape, chunks, win, forward, height, width):
+    """Localized slab over the covering tiles' bounding box, own y-major blend, crop after normalization."""
+    import torch
+    from mesh_render import Volume
+    from rapido import infer
+    x, y, w, h = win
+    tiles = covering(win, height, width)
+    keys = keys_for(geo, tiles, shape)
+    need(set(keys) <= set(chunks), "oracle needs CT blocks that were not fetched")
+    py0, px0 = tiles[0]
+    py1, px1 = tiles[-1][0] + TILE, tiles[-1][1] + TILE
+    pts, nrm, valid = geo
+    r0, r1 = py0 // PIX, min(-(-py1 // PIX), valid.shape[0])
+    c0, c1 = px0 // PIX, min(-(-px1 // PIX), valid.shape[1])
+    cells = np.s_[r0:r1, c0:c1]
+    slab = np.zeros((infer.Z1 - infer.Z0, PIX * (r1 - r0 + 1), PIX * (c1 - c0 + 1)), np.uint8)
+    Volume(shape, [(tuple(map(int, k.split("/"))), a) for k, a in chunks.items()])._render(
+        (pts[cells], nrm[cells], valid[cells]), valid[cells], slab)
+    oy, ox = py0 - PIX * r0, px0 - PIX * c0
+    weight = infer.hann_weight()
+    total = np.zeros((py1 - py0, px1 - px0), np.float32)
+    norm = np.zeros_like(total)
+    calls, empty = 0, []
+    with torch.inference_mode():
+        for ty, tx in tiles:
+            t = infer.prepare(slab, oy + ty - py0, ox + tx - px0)
+            if t is None:
+                empty.append([ty, tx])
+                continue
+            p = forward(t.to("cuda")).float().cpu().numpy()[0]
+            need(p.shape == (TILE, TILE) and np.isfinite(p).all(), "invalid oracle prediction")
+            box = np.s_[ty - py0:ty - py0 + TILE, tx - px0:tx - px0 + TILE]
+            total[box] += weight * p
+            norm[box] += weight
+            calls += 1
+    out = np.zeros_like(total)
+    np.divide(total, norm, out=out, where=norm > 0)
+    ink = (np.clip(out, 0, 1) * 255).astype("u1")
+    crop = np.s_[y - py0:y - py0 + h, x - px0:x - px0 + w]
+    center = slab[MID, oy:oy + py1 - py0, ox:ox + px1 - px0][crop]
+    work = dict(tiles=len(tiles), forward_calls=calls, empty_origins=empty, keys=len(keys),
+                bounds_yxyx=[py0, px0, py1, px1], rendered_cells=int(valid[cells].sum()), slab_shape=list(slab.shape))
+    return np.ascontiguousarray(ink[crop]), np.ascontiguousarray(center), keys, work
+
+
+def png(path, a):
+    from PIL import Image
+    buf = io.BytesIO()
+    Image.fromarray(a).save(buf, format="PNG")
+    data = buf.getvalue()
+    with Image.open(io.BytesIO(data)) as im:
+        mode, dec = im.mode, np.asarray(im)
+    need(mode == "L" and dec.dtype == np.uint8 and np.array_equal(dec, a), "PNG round trip mismatch")
+    with open(path, "xb") as f:
+        f.write(data)
+    return dict(sha256=sha(data), decoded_sha256=asha(dec), shape=list(dec.shape))
+
+
+# ------------------------------------------------------------------ run
+
+def run(a, out, torch, fd, fct, pins, arch, caught):
+    from focus import Focus
+    from layout import layout
+    from mesh_session import read_surface
+    from rapido import infer
+    surface_pins, zpin, base, records = pins
+
+    stage("load model")
+    settings = fd.configure(torch, "cuda")
+    hw, vers = fd.hardware(torch, "cuda"), fd.versions(torch)
+    hw["cuda_device"]["arch"] = arch
+    model = infer.load_v3(a.checkpoint, "cuda")
+    forward = infer.make_forward(model, True)          # reference model(x), as in focus_device on cuda
+    memory = {}
+    torch.cuda.synchronize()
+    memory["after_load_allocated_bytes"] = torch.cuda.memory_allocated()
+    torch.cuda.reset_peak_memory_stats()
+
+    stage("surface download")
+    session = fct.make_session()
+    (out / "surface").mkdir(0o700)
+    for n, e in surface_pins.items():
+        data = download(session, e)
+        with open(out / "surface" / n, "xb") as f:
+            f.write(data)
+    downloads = dict(surface_files=len(surface_pins))
+    surf, _ = read_surface(out / "surface", False)
+    need(surf.info["files_sha256"] == {n: e["sha256"] for n, e in surface_pins.items()}, "surface differs from pins")
+
+    stage("CT metadata")
+    cache = out / "ct-cache"
+    need(not os.path.lexists(cache), "CT cache is not fresh")
+    source = fct.PublicCT(base, cache)
+    downloads["metadata"] = 1
+    meta = source.report()
+    zdir = cache / fct.sha256(f"{source.url}\n{meta['metadata_sha256']}".encode())[:32]
+    zraw = fct.read_file(zdir / "zarray", fct.MAX_META)
+    need(source.url == base and len(zraw) == zpin["bytes"] and sha(zraw) == zpin["sha256"] == meta["metadata_sha256"],
+         ".zarray bytes differ from the pin")
+    need(meta["compressor"] is None, "CT is compressed; raw uint8 blocks expected")
+    shape = source.shape
+
+    stage("plan")
+    xyz, ids = surf.mesh
+    height, width = PIX * ids.shape[0], PIX * ids.shape[1]
+    fetcher = Fetcher(source, records)
+    focus_fwd, oracle_fwd = fd.Counted(forward), fd.Counted(forward)
+    focus = Focus(surf.mesh, shape, fetcher, focus_fwd, device="cuda")
+    cold = {n: focus.plan(*w) for n, w in WINDOWS[:2]}
+    proposed = sorted(set(cold["A_cold"]["keys"]) | set(cold["B_move"]["keys"]))
+    unknown = [k for k in proposed if k not in records]
+    need(not unknown, f"{len(unknown)} proposed CT keys have no 343-ct.json record")
+    need(len(proposed) <= MAX_BLOCKS and sum(downloads.values()) + len(proposed) <= MAX_DOWNLOADS,
+         f"{len(proposed)} proposed CT blocks exceed the block or download cap")
+    fetcher.allowed = set(proposed)
+
+    reqs, images, snapshots = [], {}, {}
+    for name, win in WINDOWS:
+        stage(f"focus {name}")
+        plan = focus.plan(*win)
+        f0, p0 = focus_fwd.calls, len(fetcher.calls)
+        ink, center, stats = focus.read(*win)
+        images[name], snapshots[name] = (ink, center), dict(fetcher.chunks)
+        reqs.append(dict(name=name, window=list(win), plan=plan, stats=stats,
+                         counted=dict(forward_calls=focus_fwd.calls - f0, fetched=fetcher.calls[p0:]),
+                         ink_sha256=asha(ink), center_sha256=asha(center), ink_unique=int(len(np.unique(ink)))))
+    torch.cuda.synchronize()
+    memory["focus_peak_allocated_bytes"] = torch.cuda.max_memory_allocated()
+    torch.cuda.reset_peak_memory_stats()
+
+    stage("oracle")
+    geo = layout(xyz, ids)                              # global geometry
+    orc = {n: oracle(geo, shape, snapshots[n], w, oracle_fwd, height, width) for n, w in WINDOWS[:2]}
+    torch.cuda.synchronize()
+    memory["oracle_peak_allocated_bytes"] = torch.cuda.max_memory_allocated()
+    memory["max_allocated_bytes"] = max(memory["focus_peak_allocated_bytes"], memory["oracle_peak_allocated_bytes"])
+
+    stage("integrity")
+    receipts_ok = True
+    for k, d in fetcher.digests.items():
+        z, y, x = k.split("/")
+        r, rec = fct.strict_json(fct.read_file(zdir / "receipts" / z / y / f"{x}.json", fct.MAX_RECEIPT)), records[k]
+        receipts_ok &= (r["sha256"] == d == rec["sha256"] and r["etag_md5"] == rec["etag"] and r["url"] == rec["url"]
+                        and r["bytes"] == r["compressed_bytes"] == rec["bytes"])
+    ct = source.report()
+    downloads["ct_blocks"] = len(fetcher.digests)
+    downloads["total"] = sum(downloads.values())
+
+    # Preregistered rules (TRANSFER.md).
+    r = {q["name"]: q for q in reqs}
+    tA, tB = covering(A, height, width), covering(B, height, width)
+    missB = [t for t in tB if t not in tA]
+    (_, _, kA, wA), (_, _, kB, wB) = orc["A_cold"], orc["B_move"]
+    eA, eB = wA["empty_origins"], wB["empty_origins"]
+    needB = keys_for(geo, missB, shape)
+
+    def served(q, tiles, missing, empty, needed):
+        s, c, p = q["stats"], q["counted"], q["plan"]
+        return (p["tiles"] == tiles and p["missing"] == missing and p["needed"] == s["keys"] == needed
+                and c["fetched"] == ([needed] if needed else []) and s["tiles"] == len(tiles)
+                and s["hits"] == len(tiles) - len(missing) and s["empty"] == len(empty)
+                and s["calls"] == c["forward_calls"] == len([t for t in missing if t not in empty]))
+
+    ax, ay, bx, by = A[0], A[1], B[0], B[1]
+    ox0, oy0, ox1, oy1 = max(ax, bx), max(ay, by), min(ax, bx) + SIDE, min(ay, by) + SIDE
+    overlap = np.array_equal(images["A_cold"][0][oy0 - ay:oy1 - ay, ox0 - ax:ox1 - ax],
+                             images["B_move"][0][oy0 - by:oy1 - by, ox0 - bx:ox1 - bx])
+    cmp = {n: dict(ink=fd.compare(images[n][0], orc[o][0]), center=fd.compare(images[n][1], orc[o][1]))
+           for n, o in (("A_cold", "A_cold"), ("B_move", "B_move"), ("C_return", "A_cold"))}
+    fetched_needed = set(r["A_cold"]["plan"]["needed"]) | set(r["B_move"]["plan"]["needed"])
+    rules = {
+        "T0_inputs": (ox1 > ox0 and oy1 > oy0 and len(proposed) <= MAX_BLOCKS and downloads["total"] <= MAX_DOWNLOADS
+                      and set(proposed) == set(kA) | set(kB)),
+        "T1_cold_A": served(r["A_cold"], tA, tA, eA, kA) and r["A_cold"]["plan"]["keys"] == kA,
+        "T2_move_B": (served(r["B_move"], tB, missB, eB, needB) and r["B_move"]["plan"]["keys"] == kB
+                      and set(kB) <= set(snapshots["B_move"]) and bool(missB) and len(missB) < len(tB) and overlap),
+        "T3_return_A": (served(r["C_return"], tA, [], eA, []) and r["C_return"]["ink_sha256"] == r["A_cold"]["ink_sha256"]
+                        and r["C_return"]["center_sha256"] == r["A_cold"]["center_sha256"]),
+        "T4_exact": all(v["ink"]["equal"] and v["center"]["equal"] for v in cmp.values()),
+        "T5_ct_integrity": (receipts_ok and ct["content"] == fetcher.digests and ct["chunks"] == len(fetcher.digests)
+                            and ct["network_bytes"] == SIZE * len(fetcher.digests) and set(fetcher.digests) == fetched_needed
+                            and set(fetcher.digests) <= set(proposed)),
+        "T6_totals": (focus_fwd.calls == sum(q["stats"]["calls"] for q in reqs)
+                      and len(fetcher.calls) == sum(bool(q["plan"]["needed"]) for q in reqs)
+                      and oracle_fwd.calls == wA["forward_calls"] + wB["forward_calls"]),
+    }
+    trivial = any(len(np.unique(orc[n][0])) < 2 for n in ("A_cold", "B_move"))
+    failed = [k for k, ok in rules.items() if not ok]
+    verdict = "FAIL" if failed else "INCONCLUSIVE" if trivial else "PASS"
+
+    stage("write")
+    outputs = {}
+    for n, tag in (("A_cold", "A"), ("B_move", "B")):
+        outputs[f"{tag}_ink.png"] = png(out / f"{tag}_ink.png", images[n][0])
+        outputs[f"{tag}_ct.png"] = png(out / f"{tag}_ct.png", images[n][1])
+    for q in reqs:
+        o = "A_cold" if q["name"] == "C_return" else q["name"]
+        q.update(oracle_ink_sha256=asha(orc[o][0]), oracle_center_sha256=asha(orc[o][1]),
+                 vs_oracle=cmp[q["name"]], counted=dict(forward_calls=q["counted"]["forward_calls"],
+                                                        fetch_calls=len(q["counted"]["fetched"])))
+    info = {k: v for k, v in surf.info.items() if k != "bbox_xyz"}
+    report = dict(
+        check="focus_transfer", schema=SCHEMA, verdict=verdict, failed_rules=failed,
+        rules={k: bool(v) for k, v in rules.items()}, ink_trivial=bool(trivial), device="cuda",
+        scope="deterministic same-device CUDA check on public PHerc0343 data; descriptive, no cross-backend claim",
+        settings=settings, hardware=hw, versions=vers,
+        inputs=dict(checkpoint_sha256=infer.sha256_file(a.checkpoint), surface=info, pixels_hw=[height, width],
+                    surface_pins_sha256={n: e["sha256"] for n, e in surface_pins.items()},
+                    ct=dict(url=source.url, metadata_sha256=meta["metadata_sha256"], metadata_bytes=len(zraw),
+                            shape_zyx=list(shape), compressor=None)),
+        proposed_keys=proposed, fetched_sha256=dict(sorted(fetcher.digests.items())),
+        requests=reqs, oracle=dict(A_cold=wA, B_move=wB, C_return="compared with oracle A"),
+        work=dict(focus_forward_calls=focus_fwd.calls, oracle_forward_calls=oracle_fwd.calls,
+                  focus_fetch_calls=len(fetcher.calls), ct_blocks=len(fetcher.digests),
+                  return_forward_calls=r["C_return"]["counted"]["forward_calls"],
+                  return_fetch_calls=r["C_return"]["counted"]["fetch_calls"]),
+        downloads=downloads, outputs=outputs, cuda_memory=memory, peak_rss_bytes=infer.peak_rss_bytes(),
+        warnings=dict(count=len(caught), categories=sorted({w.category.__name__ for w in caught})))
+    text = json.dumps(report, indent=2, allow_nan=False) + "\n"
+    with open(out / "report.json", "x", encoding="utf-8") as f:
+        f.write(text)
+    print(json.dumps(dict(verdict=verdict, failed_rules=failed, downloads=downloads["total"],
+                          focus_forward_calls=focus_fwd.calls, oracle_forward_calls=oracle_fwd.calls,
+                          max_allocated_bytes=memory["max_allocated_bytes"])), flush=True)
+    return verdict
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(prog="focus_transfer.py", description=__doc__.split("\n")[0])
+    ap.add_argument("--checkpoint", required=True, type=Path)
+    ap.add_argument("--out", required=True, type=Path, help="fresh directory, created by this run")
+    a = ap.parse_args(argv)
+    if os.path.lexists(a.out):
+        ap.error("refusing an existing --out")
+    if not a.out.parent.is_dir():
+        ap.error("parent of --out does not exist")
+    if sys.version_info < (3, 12):
+        ap.error("Python 3.12 or later required")
+    if not a.checkpoint.is_file():
+        ap.error("checkpoint not found")
+    os.environ.setdefault("CUBLAS_WORKSPACE_CONFIG", ":4096:8")       # before CUDA initialises
+    if os.environ["CUBLAS_WORKSPACE_CONFIG"] not in (":4096:8", ":16:8"):
+        ap.error("CUBLAS_WORKSPACE_CONFIG must be :4096:8 or :16:8")
+    try:
+        import focus_ct as fct
+    except ImportError as e:
+        ap.error(f"cannot import focus_ct ({e.name} missing); raw CT must not need numcodecs")
+    import torch
+    import focus_device as fd
+    if fd.release(torch.__version__) < (2, 12):
+        ap.error("torch 2.12 or later required")
+    if not torch.cuda.is_available():
+        ap.error("CUDA unavailable")
+    major, minor = torch.cuda.get_device_capability(0)
+    arch_list = [str(x) for x in torch.cuda.get_arch_list()]
+    arch = dict(torch_arch_list=arch_list, capability=f"{major}.{minor}",
+                supported=fd.arch_support(arch_list, major, minor))
+    if arch["supported"] is False:
+        ap.error(f"torch has no kernels for compute capability {major}.{minor}")
+    try:
+        pins = load_pins(fct.strict_json)
+    except (Refused, ValueError, OSError) as e:
+        ap.error(f"pinned inputs refused: {e}")
+    try:
+        os.mkdir(a.out, 0o700)                                        # reserved; never removed
+    except OSError:
+        ap.error("cannot create --out")
+    with warnings.catch_warnings(record=True) as caught:
+        warnings.simplefilter("always")
+        try:
+            verdict = run(a, a.out, torch, fd, fct, pins, arch, caught)
+        except Exception as e:                                        # fail closed, keep everything
+            err = dict(check="focus_transfer", verdict="ERROR", stage=STAGE[0], type=type(e).__name__,
+                       message=str(e) if isinstance(e, Refused) else None)
+            try:
+                with open(a.out / "error.json", "x", encoding="utf-8") as f:
+                    f.write(json.dumps(err, indent=2) + "\n")
+            except OSError:
+                pass
+            print(json.dumps(err), flush=True)
+            return 1
+    return 0 if verdict == "PASS" else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

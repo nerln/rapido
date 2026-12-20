@@ -1,0 +1,11 @@
+1031b8b7a36ae52da3ed9af89f4bdf6028e3aefb
+213a30357fcc4f46652d0c0816f1d3c7af9d6401
+Apple clang version 21.0.0 (clang-2100.5.3.3)
+Target: arm64-apple-darwin27.3.0
+3.12.9
+numpy==2.5.4
+scipy==1.18.1
+torch==2.15.0
+pillow==13.0.0
+requests==2.34.2
+zarr==3.4.2

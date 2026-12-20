@@ -1,0 +1,110 @@
+[
+  {
+    "path": "raw/306/carrier.npz",
+    "url": "https://raw.githubusercontent.com/SirProdigle/pherc0306b-first-letters/7e40c10c231b8ebe4c9ce6dbc92e4f931bee1ab3/submission/code/surface/inputs/carrier.npz",
+    "sha256": "dd22701e391e8aff6a632c6b569be8a3de1059eb84ec10c44bfb4daeb2120d1f",
+    "bytes": 6991690
+  },
+  {
+    "path": "raw/306/track.npz",
+    "url": "https://raw.githubusercontent.com/SirProdigle/pherc0306b-first-letters/7e40c10c231b8ebe4c9ce6dbc92e4f931bee1ab3/submission/code/surface/inputs/track.npz",
+    "sha256": "c1eba9110dbcf9508855e2e65c65bcc08c16de352c804600c38d09145644165c",
+    "bytes": 2616982
+  },
+  {
+    "path": "raw/306/track_m7.npz",
+    "url": "https://raw.githubusercontent.com/SirProdigle/pherc0306b-first-letters/7e40c10c231b8ebe4c9ce6dbc92e4f931bee1ab3/submission/code/surface/inputs/track_m7.npz",
+    "sha256": "b727c45a44f381fbce71b8f29a1b546562d91e4aecd26d6016e98700f9607429",
+    "bytes": 2612101
+  },
+  {
+    "path": "raw/306/x_z99_w074.npy",
+    "url": "https://raw.githubusercontent.com/SirProdigle/pherc0306b-first-letters/7e40c10c231b8ebe4c9ce6dbc92e4f931bee1ab3/submission/code/surface/inputs/x_z99_w074.npy",
+    "sha256": "fadf182717574128359ca2f1fdf6198268d6f098b7b1576a7ce2c874d650dddc",
+    "bytes": 762568
+  },
+  {
+    "path": "ct/306/.zarray",
+    "url": "https://vesuvius-challenge-open-data.s3.us-east-1.amazonaws.com/PHerc0306B/volumes/20250521133212-8.640um-1.2m-116keV-masked.zarr/0/.zarray",
+    "sha256": "a82e0cb3e1b4b8aca6bbf3595537aa5c3e8fa1f5c15989695a3581644fc247b6",
+    "bytes": 239
+  },
+  {
+    "path": "raw/343/concat_w047-w048_R5B2_z9500-11000.tifxyz/meta.json",
+    "url": "https://raw.githubusercontent.com/Nieuwlaar/pherc343-first-letters/e8370f1f88a211166056df62ea6fcfffe4a1063e/outputs/concat_w047-w048_R5B2_z9500-11000.tifxyz/meta.json",
+    "sha256": "76dce1781a09108632d15711bc75f43ad963aeddf22b1426954b160638f87e7e",
+    "bytes": 4639
+  },
+  {
+    "path": "raw/343/concat_w047-w048_R5B2_z9500-11000.tifxyz/x.tif",
+    "url": "https://raw.githubusercontent.com/Nieuwlaar/pherc343-first-letters/e8370f1f88a211166056df62ea6fcfffe4a1063e/outputs/concat_w047-w048_R5B2_z9500-11000.tifxyz/x.tif",
+    "sha256": "8f31c8d7bc79ef79a39677274f0f80cbcc4066b5c92b8aa47e8b938b1f9d1fc4",
+    "bytes": 172304
+  },
+  {
+    "path": "raw/343/concat_w047-w048_R5B2_z9500-11000.tifxyz/y.tif",
+    "url": "https://raw.githubusercontent.com/Nieuwlaar/pherc343-first-letters/e8370f1f88a211166056df62ea6fcfffe4a1063e/outputs/concat_w047-w048_R5B2_z9500-11000.tifxyz/y.tif",
+    "sha256": "7d4161972cb7e90a0d6d8203040c2e515ce6fb29c172091b21facace315545fc",
+    "bytes": 172304
+  },
+  {
+    "path": "raw/343/concat_w047-w048_R5B2_z9500-11000.tifxyz/z.tif",
+    "url": "https://raw.githubusercontent.com/Nieuwlaar/pherc343-first-letters/e8370f1f88a211166056df62ea6fcfffe4a1063e/outputs/concat_w047-w048_R5B2_z9500-11000.tifxyz/z.tif",
+    "sha256": "04feacf27806f6653d85bb10b53068f0c37cecea209dc739a3b8b3b5c4363c65",
+    "bytes": 172304
+  },
+  {
+    "path": "raw/343/w047_R5B2_z9500-11000.tifxyz/meta.json",
+    "url": "https://raw.githubusercontent.com/Nieuwlaar/pherc343-first-letters/e8370f1f88a211166056df62ea6fcfffe4a1063e/outputs/w047_R5B2_z9500-11000.tifxyz/meta.json",
+    "sha256": "2cfc8dbc5356131721545d63b9d0e460c23501589a79c1b5a4f5755cb4e86643",
+    "bytes": 4547
+  },
+  {
+    "path": "raw/343/w047_R5B2_z9500-11000.tifxyz/x.tif",
+    "url": "https://raw.githubusercontent.com/Nieuwlaar/pherc343-first-letters/e8370f1f88a211166056df62ea6fcfffe4a1063e/outputs/w047_R5B2_z9500-11000.tifxyz/x.tif",
+    "sha256": "29117616a3174eaf58bf84c0e36df27089d743d5ede184fcba1d1d9c73034e66",
+    "bytes": 132752
+  },
+  {
+    "path": "raw/343/w047_R5B2_z9500-11000.tifxyz/y.tif",
+    "url": "https://raw.githubusercontent.com/Nieuwlaar/pherc343-first-letters/e8370f1f88a211166056df62ea6fcfffe4a1063e/outputs/w047_R5B2_z9500-11000.tifxyz/y.tif",
+    "sha256": "505bea6a149b0a9f3b0a291b1544aade93d50883cfd86c9ec5153ed2b9666a8e",
+    "bytes": 132752
+  },
+  {
+    "path": "raw/343/w047_R5B2_z9500-11000.tifxyz/z.tif",
+    "url": "https://raw.githubusercontent.com/Nieuwlaar/pherc343-first-letters/e8370f1f88a211166056df62ea6fcfffe4a1063e/outputs/w047_R5B2_z9500-11000.tifxyz/z.tif",
+    "sha256": "0a9ef23fc0c2a24717aa099ec20659f21444f5153096d04fb295789f64ffa141",
+    "bytes": 132752
+  },
+  {
+    "path": "raw/343/w048_R5B2_z9500-11000.tifxyz/meta.json",
+    "url": "https://raw.githubusercontent.com/Nieuwlaar/pherc343-first-letters/e8370f1f88a211166056df62ea6fcfffe4a1063e/outputs/w048_R5B2_z9500-11000.tifxyz/meta.json",
+    "sha256": "e8cf5c663b185e6db7941eeedb894cdf205ce4ed51a5ce369d677b3dc9ca87d9",
+    "bytes": 4552
+  },
+  {
+    "path": "raw/343/w048_R5B2_z9500-11000.tifxyz/x.tif",
+    "url": "https://raw.githubusercontent.com/Nieuwlaar/pherc343-first-letters/e8370f1f88a211166056df62ea6fcfffe4a1063e/outputs/w048_R5B2_z9500-11000.tifxyz/x.tif",
+    "sha256": "4beb95abe7014146aebb58aca9c1e0a7e41a3d5fcd5c30dfd1a1d11b2b1413ec",
+    "bytes": 139508
+  },
+  {
+    "path": "raw/343/w048_R5B2_z9500-11000.tifxyz/y.tif",
+    "url": "https://raw.githubusercontent.com/Nieuwlaar/pherc343-first-letters/e8370f1f88a211166056df62ea6fcfffe4a1063e/outputs/w048_R5B2_z9500-11000.tifxyz/y.tif",
+    "sha256": "306f3374db29c41793d5d77bbd28a3e3bf78bf6c3f5f7c09b14d0efdb75722cb",
+    "bytes": 139508
+  },
+  {
+    "path": "raw/343/w048_R5B2_z9500-11000.tifxyz/z.tif",
+    "url": "https://raw.githubusercontent.com/Nieuwlaar/pherc343-first-letters/e8370f1f88a211166056df62ea6fcfffe4a1063e/outputs/w048_R5B2_z9500-11000.tifxyz/z.tif",
+    "sha256": "173d5040e20ae8c0106a152d70b7aa005463df54a4ce2b7d2abfea93d1719cec",
+    "bytes": 139508
+  },
+  {
+    "path": "ct/343/.zarray",
+    "url": "https://vesuvius-challenge-open-data.s3.us-east-1.amazonaws.com/PHerc0343/volumes/20250521140437-8.640um-1.2m-116keV-masked.zarr/0/.zarray",
+    "sha256": "da501230c845ddebe3317941e12a90452f7f14c75f75b1e34ee43c1133c613e4",
+    "bytes": 239
+  }
+]

@@ -1,0 +1,152 @@
+{
+  "306": {
+    "name": "PHerc0306B",
+    "shape": [
+      4900,
+      7780
+    ],
+    "pixels": 38122000,
+    "revised_nodes": 4468,
+    "cells": [
+      5022,
+      94672
+    ],
+    "initial_s": 119.7381465829967,
+    "update_s": 12.586029291996965,
+    "full_s": 121.96928299999854,
+    "render_s": [
+      1.5479051250003977,
+      11.516449374998047
+    ],
+    "ink_s": [
+      11.038124166996568,
+      110.4528336250005
+    ],
+    "saved_s": 109.38325370800158,
+    "speedup": 9.690846904158624,
+    "model_calls": [
+      97,
+      1000
+    ],
+    "invalidated": 97,
+    "rss_GB": 5.475975168,
+    "cache_MB": 589.824,
+    "changed_input": 1726579,
+    "changed_prediction": 2327529,
+    "outside": 742957,
+    "outside_pct": 31.92041860702917,
+    "slab_mismatch": 0,
+    "map_mismatch": 0,
+    "probes": 319396,
+    "disagreements": 0,
+    "verdict": "PASS",
+    "gates": {
+      "probe": true,
+      "counts": true,
+      "exact_slab": true,
+      "exact_map": true,
+      "nontrivial": true,
+      "at_least_2x": true
+    },
+    "failed_gates": [],
+    "expected": {
+      "initial": 1000,
+      "full": 1000,
+      "update": 97,
+      "invalidated": 97,
+      "total": 1000
+    },
+    "initial_calls": 1000,
+    "probe_valid_points": [
+      156332,
+      156332
+    ],
+    "probe_max_abs": [
+      0,
+      0
+    ],
+    "slab_equal_update_vs_full": true,
+    "map_equal_update_vs_full": true,
+    "changed_vs_update_tif": 2327529,
+    "outside_vs_update_tif": 742957,
+    "changed_pixels_report": 2327529,
+    "outside_pixels_report": 742957,
+    "rss_process_peak_GiB": 5.0998992919921875,
+    "rss_before_checks_GiB": 5.0998992919921875
+  },
+  "343": {
+    "name": "PHerc0343",
+    "shape": [
+      2560,
+      6720
+    ],
+    "pixels": 17203200,
+    "revised_nodes": 2497,
+    "cells": [
+      2817,
+      42545
+    ],
+    "initial_s": 36.98264895899774,
+    "update_s": 8.37521808299789,
+    "full_s": 39.286465832999966,
+    "render_s": [
+      0.12129670799913583,
+      0.26591870799893513
+    ],
+    "ink_s": [
+      8.253921374998754,
+      39.02054712500103
+    ],
+    "saved_s": 30.911247750002076,
+    "speedup": 4.690799146204139,
+    "model_calls": [
+      77,
+      342
+    ],
+    "invalidated": 77,
+    "rss_GB": 4.095082496,
+    "cache_MB": 201.719808,
+    "changed_input": 1013649,
+    "changed_prediction": 1876526,
+    "outside": 991968,
+    "outside_pct": 52.86193743118934,
+    "slab_mismatch": 0,
+    "map_mismatch": 0,
+    "probes": 142800,
+    "disagreements": 0,
+    "verdict": "PASS",
+    "gates": {
+      "probe": true,
+      "counts": true,
+      "exact_slab": true,
+      "exact_map": true,
+      "nontrivial": true,
+      "at_least_2x": true
+    },
+    "failed_gates": [],
+    "expected": {
+      "initial": 342,
+      "full": 342,
+      "update": 77,
+      "invalidated": 77,
+      "total": 442
+    },
+    "initial_calls": 342,
+    "probe_valid_points": [
+      44234,
+      44761
+    ],
+    "probe_max_abs": [
+      0,
+      0
+    ],
+    "slab_equal_update_vs_full": true,
+    "map_equal_update_vs_full": true,
+    "changed_vs_update_tif": 1876526,
+    "outside_vs_update_tif": 991968,
+    "changed_pixels_report": 1876526,
+    "outside_pixels_report": 991968,
+    "rss_process_peak_GiB": 3.8138427734375,
+    "rss_before_checks_GiB": 3.613372802734375
+  }
+}

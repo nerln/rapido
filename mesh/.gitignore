@@ -1,0 +1,17 @@
+/.cache/
+/ct/
+/raw/
+/*.dylib
+/frozen.sha256
+/run/
+/gallery/
+/*-ct-receipts/
+/revisions/
+/*.partial
+
+/example/
+/pair-check/
+/fetch_replay.lock
+/replay-partial/
+/chart47.tifxyz/
+/joined-session/

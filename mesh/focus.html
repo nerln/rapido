@@ -1,0 +1,1196 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: blob:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Rapido Focus · paired CT and ink prediction viewer</title>
+<link rel="icon" href="data:,">
+<style>
+:root{
+  --bg:#0a120e; --panel:#0f1a15; --panel2:#14231c; --well:#040806;
+  --line:#21332a; --line2:#2f473a;
+  --ivory:#ede7d8; --muted:#9ba69a; --faint:#6d796f;
+  --teal:#22d3be; --teal-ink:#03140f; --teal-dim:#0e4d45;
+  --gold:#e8b03a; --warn:#e6a446; --err:#e57c63;
+  --r:2px;
+  --sans:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+  --head-h:58px;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0;background:var(--bg);color:var(--ivory);font:14px/1.45 var(--sans);-webkit-font-smoothing:antialiased}
+button,input,select{font:inherit;color:inherit}
+.num,dd,.read,.strip button,input,.zoomval,.ov-foot{font-variant-numeric:tabular-nums lining-nums}
+:focus{outline:none}
+:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+canvas:focus-visible{outline-offset:-2px}
+
+/* Header */
+.top{display:flex;align-items:center;gap:14px;height:var(--head-h);padding:0 20px;border-bottom:1px solid var(--line);background:var(--bg)}
+.mark{flex:none;color:var(--ivory)}
+.titles{min-width:0}
+h1{margin:0;font-size:16px;font-weight:600;letter-spacing:.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sub{margin:0;font-size:12.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top-right{margin-left:auto;display:flex;align-items:center;gap:12px;min-width:0}
+.badge{flex:none;border:1px solid var(--line2);border-radius:var(--r);padding:2px 8px;font-size:10.5px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--teal)}
+.status{font-size:12.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.status.err{color:var(--err)}
+
+/* Layout */
+.body{display:grid;grid-template-columns:340px minmax(0,1fr);height:calc(100vh - var(--head-h));height:calc(100dvh - var(--head-h))}
+.side{border-right:1px solid var(--line);padding:16px;display:flex;flex-direction:column;gap:20px;overflow:auto;background:var(--panel)}
+.main{padding:14px 20px 18px;display:flex;flex-direction:column;gap:12px;min-width:0;overflow:auto}
+
+h2{margin:0 0 8px;font-size:10.5px;font-weight:600;letter-spacing:.11em;text-transform:uppercase;color:var(--muted)}
+h3{margin:12px 0 4px;font-size:11.5px;font-weight:600;color:var(--ivory)}
+.block-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.meta{font-size:11.5px;color:var(--faint)}
+.hint{margin:8px 0 0;font-size:12.5px;color:var(--muted)}
+.hint.err{color:var(--err)}
+
+/* Controls */
+.btn{background:var(--panel2);border:1px solid var(--line2);border-radius:var(--r);padding:5px 10px;cursor:pointer;line-height:1.3;white-space:nowrap}
+.btn:hover:not(:disabled){border-color:var(--teal-dim);background:#183028}
+.btn:disabled{opacity:.42;cursor:not-allowed}
+.btn[aria-pressed="true"],.btn[aria-selected="true"],.btn[aria-current="true"]{background:var(--teal-dim);border-color:var(--teal);color:#fff}
+.btn.primary{background:var(--teal);border-color:var(--teal);color:var(--teal-ink);font-weight:600}
+.btn.primary:hover:not(:disabled){background:#4fe0cf;border-color:#4fe0cf}
+.btn.icon{min-width:30px;padding:5px 8px;text-align:center}
+.seg{display:inline-flex;flex-wrap:wrap;gap:0}
+.seg .btn{border-radius:0;margin-left:-1px}
+.seg .btn:first-child{border-radius:var(--r) 0 0 var(--r);margin-left:0}
+.seg .btn:last-child{border-radius:0 var(--r) var(--r) 0}
+.seg .btn[aria-pressed="true"]{position:relative;z-index:1}
+
+.tabs{display:flex;gap:4px;margin-bottom:10px;flex-wrap:wrap}
+.tabs .btn{flex:1 1 0;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.tabs .cnt{color:var(--muted);margin-left:6px}
+.tabs .btn[aria-selected="true"] .cnt{color:#cfeee9}
+
+.ov-wrap{position:relative;width:100%;background:var(--well);border:1px solid var(--line)}
+#ov{display:block;cursor:crosshair;touch-action:manipulation}
+#ov.busy{cursor:not-allowed}
+.ov-foot{display:flex;justify-content:space-between;gap:8px;margin-top:6px;font-size:12px;color:var(--muted)}
+
+form.req{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;align-items:end}
+form.req label{display:flex;flex-direction:column;gap:3px;font-size:11.5px;color:var(--muted)}
+form.req input{width:100%;background:var(--well);border:1px solid var(--line2);border-radius:var(--r);padding:5px 7px}
+form.req input:disabled{opacity:.5}
+form.req .btn.primary{grid-column:1/-1;padding:7px 10px}
+.reqstate{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:12.5px}
+.reqstate .dot{width:8px;height:8px;border-radius:50%;background:var(--faint);flex:none}
+.reqstate[data-s="queued"] .dot{background:var(--warn)}
+.reqstate[data-s="working"] .dot{background:var(--teal)}
+.reqstate[data-s="done"] .dot{background:var(--ivory)}
+.reqstate[data-s="error"] .dot{background:var(--err)}
+.reqstate[data-s="error"]{color:var(--err)}
+
+dl.stats{display:grid;grid-template-columns:minmax(7em,1fr) minmax(0,auto);gap:3px 12px;margin:0;font-size:12.5px}
+dl.stats dt{color:var(--muted)}
+dl.stats dd{margin:0;min-width:0;overflow-wrap:anywhere;text-align:right;font-family:var(--mono);font-size:12px}
+dl.stats .full{grid-column:1/-1}
+.bar{display:flex;height:6px;background:var(--line);margin:4px 0 2px}
+.bar i{display:block;height:100%}
+.bar .calls{background:var(--teal)}
+.bar .reuse{background:#8e9a8f}
+.barkey{display:flex;gap:12px;font-size:11px;color:var(--faint)}
+.barkey span::before{content:"";display:inline-block;width:8px;height:8px;margin-right:5px;vertical-align:-1px}
+.barkey .k-calls::before{background:var(--teal)}
+.barkey .k-reuse::before{background:#8e9a8f}
+.check dt{color:var(--ivory)}
+.check .sub2{grid-column:1/-1;color:var(--faint);font-size:11.5px;margin:-2px 0 6px}
+.note p{margin:0 0 6px;font-size:12.5px;color:var(--muted)}
+.credit-list{margin:0 0 8px;padding-left:16px;font-size:12.5px;color:var(--muted)}
+.credit-list li{margin:0 0 4px}
+a.ext{color:var(--teal);text-decoration:underline;text-underline-offset:2px}
+a.ext:hover{color:#4fe0cf}
+.licence-line{color:var(--muted)}
+
+/* Navigation bar */
+.navbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.strip{display:flex;gap:3px;overflow-x:auto;flex:1 1 220px;min-width:0;padding:2px;scrollbar-width:thin;scrollbar-color:var(--line2) transparent}
+.strip .btn{min-width:34px;padding:4px 6px;text-align:center;font-size:12.5px}
+.strip .none{font-size:12.5px;color:var(--faint);padding:4px 2px}
+.pos{font-size:12.5px;color:var(--muted);min-width:64px;text-align:right}
+.zoomrow{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.zoomval{font-size:12px;color:var(--muted);min-width:200px}
+.pinchip{font-size:12px;color:var(--ivory);font-family:var(--mono)}
+
+/* Image pair */
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;width:100%;
+  max-width:max(560px,calc(2 * (100vh - var(--head-h) - 200px) + 16px));
+  max-width:max(560px,calc(2 * (100dvh - var(--head-h) - 200px) + 16px))}
+figure.pane{margin:0;min-width:0;display:flex;flex-direction:column;gap:6px}
+.pane-head{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:30px;flex-wrap:wrap}
+.pane-title{font-size:13px;font-weight:600}
+.pane-title .side-tag{font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--faint);font-weight:600;margin-right:8px}
+.stage{position:relative;width:100%;aspect-ratio:1/1;background:var(--well);border:1px solid var(--line)}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:crosshair;touch-action:none}
+.empty{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:24px;text-align:center;color:var(--muted);font-size:13px;pointer-events:none}
+.foot{display:flex;flex-direction:column;gap:3px}
+.legend{display:flex;align-items:center;gap:6px;font-size:11.5px;color:var(--muted);flex-wrap:wrap}
+.ramp{display:inline-block;width:96px;height:8px;border:1px solid var(--line2);background:linear-gradient(90deg,#000,#fff)}
+.ramp.gold{background:linear-gradient(90deg,#5a5a5a,var(--gold))}
+.legend .cap{margin-left:6px}
+.read{font-family:var(--mono);font-size:12px;min-height:18px;display:flex;gap:14px;flex-wrap:wrap}
+.read .rc{color:var(--ivory)}
+.read .rv{color:var(--teal)}
+.read .idle{color:var(--faint);font-family:var(--sans)}
+a.dl{font-size:12.5px;color:var(--teal);text-decoration:none;border:1px solid var(--teal-dim);border-radius:var(--r);padding:4px 9px}
+a.dl:hover{border-color:var(--teal)}
+a.dl[aria-disabled="true"]{opacity:.4;pointer-events:none}
+.keys{margin:0;font-size:12px;color:var(--faint)}
+kbd{font-family:var(--mono);font-size:11px;border:1px solid var(--line2);border-radius:var(--r);padding:0 4px;color:var(--muted)}
+
+@media (min-width:701px){
+  .pane-head{min-height:60px}
+  @supports (grid-template-rows:subgrid){
+    .pair{grid-template-rows:auto auto auto;row-gap:6px}
+    figure.pane{display:grid;grid-template-rows:subgrid;grid-row:span 3}
+    .pane-head{min-height:30px}
+  }
+}
+@media (max-width:1000px){
+  .body{grid-template-columns:1fr;height:auto}
+  .side{border-right:0;border-bottom:1px solid var(--line);overflow:visible}
+  .main{overflow:visible}
+  .pair{max-width:none}
+}
+@media (max-width:700px){
+  .top{padding:0 12px}
+  .sub,.status{display:none}
+  .main{padding:12px}
+  .pair{grid-template-columns:1fr}
+  .zoomval{min-width:0}
+}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<header class="top">
+  <svg class="mark" width="30" height="30" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+    <circle cx="16" cy="16" r="12"/>
+    <path d="M21 16 20.1 4.7M18.5 20.3 27.8 13.9M13.5 20.3 23.7 25.2M11 16 11.9 27.3M13.5 11.7 4.2 18.1M18.5 11.7 8.3 6.8"/>
+    <path d="M16 1v3M16 28v3M1 16h3M28 16h3" stroke-linecap="square"/>
+    <circle cx="16" cy="16" r="1.6" fill="#22d3be" stroke="none"/>
+  </svg>
+  <div class="titles">
+    <h1 id="appName">Rapido Focus</h1>
+    <p class="sub">Paired CT and ink prediction inspection at source resolution</p>
+  </div>
+  <div class="top-right">
+    <span id="status" class="status" role="status" aria-live="polite">Starting</span>
+    <span id="modeBadge" class="badge">Live</span>
+  </div>
+</header>
+
+<div class="body">
+  <aside class="side" aria-label="Context and controls">
+    <section aria-labelledby="ovTitle">
+      <div class="block-head">
+        <h2 id="ovTitle">Overview</h2>
+        <span class="meta">Mesh support at 1/20 scale · no ink</span>
+      </div>
+      <div id="tabs" class="tabs" role="tablist" aria-label="Subjects" hidden></div>
+      <div id="ovWrap" class="ov-wrap">
+        <canvas id="ov" tabindex="0" role="img" aria-label="Subject overview with view footprints"></canvas>
+      </div>
+      <div class="ov-foot">
+        <span id="ovSubject"></span>
+        <span id="ovCursor"></span>
+      </div>
+      <p id="ovHint" class="hint"></p>
+    </section>
+
+    <section id="liveBlock" aria-labelledby="reqTitle" hidden>
+      <h2 id="reqTitle">Request a region</h2>
+      <form id="reqForm" class="req" novalidate>
+        <label>Left x<input id="inX" type="number" inputmode="numeric" step="1" min="0" autocomplete="off"></label>
+        <label>Top y<input id="inY" type="number" inputmode="numeric" step="1" min="0" autocomplete="off"></label>
+        <label>Size<input id="inS" type="number" inputmode="numeric" step="1" min="384" max="1024" value="512" autocomplete="off"></label>
+        <button id="renderBtn" class="btn primary" type="submit">Render</button>
+      </form>
+      <div id="reqState" class="reqstate" data-s="idle" role="status" aria-live="polite">
+        <span class="dot" aria-hidden="true"></span><span id="reqText">Idle</span>
+      </div>
+      <p id="reqMsg" class="hint">Click the overview to place a square, or enter its top left corner and a size from 384 to 1024, then press Render.</p>
+      <button id="retryBtn" class="btn" type="button" hidden>Retry loading state</button>
+    </section>
+
+    <section aria-labelledby="stTitle">
+      <h2 id="stTitle">Current view</h2>
+      <dl class="stats">
+        <dt>Subject</dt><dd id="stSubject">—</dd>
+        <dt>Label</dt><dd id="stLabel">—</dd>
+        <dt>Footprint x</dt><dd id="stFootX">—</dd>
+        <dt>Footprint y</dt><dd id="stFootY">—</dd>
+        <dt>Size</dt><dd id="stSize">—</dd>
+      </dl>
+      <h3>Compute this step</h3>
+      <dl class="stats">
+        <dt>Model calls</dt><dd id="stCalls">—</dd>
+        <dt>Reused tiles</dt><dd id="stHits">—</dd>
+        <dt>Tiles in view</dt><dd id="stTiles">—</dd>
+        <div class="full">
+          <div class="bar" aria-hidden="true"><i id="barCalls" class="calls" style="width:0"></i><i id="barReuse" class="reuse" style="width:0"></i></div>
+          <div class="barkey"><span class="k-calls">computed</span><span class="k-reuse">reused</span></div>
+        </div>
+        <dt>CT blocks fetched for this view</dt><dd id="stChunks">—</dd>
+        <dt>Unique CT blocks so far</dt><dd id="stTotal">—</dd>
+      </dl>
+      <div id="checks" hidden>
+        <h3>Pixel consistency counts</h3>
+        <dl class="stats check">
+          <dt>Focus vs full reference</dt><dd id="stMismatch">—</dd>
+          <dd class="sub2">Pixels where the Focus output differs from the full reference prediction</dd>
+          <dt>Independent crop vs full reference</dt><dd id="stChanged">—</dd>
+          <dd class="sub2">Pixels where a standalone crop prediction differs from the full reference</dd>
+        </dl>
+      </div>
+    </section>
+
+    <section class="note" aria-labelledby="noteTitle">
+      <h2 id="noteTitle">Reading these views</h2>
+      <p>Each view is built from the same global tiles as a whole-surface map and is designed to match that map's crop. Tiles already computed in this session are reused, so a later view can need fewer model calls.</p>
+      <p>Images show model predictions and their locations. They are not a reading of the text, and the counts above do not measure ink accuracy.</p>
+    </section>
+
+    <section id="creditBlock" class="note credits" aria-labelledby="creditTitle" hidden>
+      <h2 id="creditTitle">Credits and licence</h2>
+      <ul id="creditList" class="credit-list"></ul>
+      <div id="creditScope"></div>
+    </section>
+  </aside>
+
+  <main class="main" aria-label="Image comparison">
+    <div class="navbar">
+      <button id="prevBtn" class="btn" type="button" aria-label="Previous view">‹ Prev</button>
+      <div id="strip" class="strip" role="group" aria-label="Views"></div>
+      <button id="nextBtn" class="btn" type="button" aria-label="Next view">Next ›</button>
+      <span id="viewPos" class="pos num">—</span>
+    </div>
+
+    <div class="zoomrow">
+      <button id="zOut" class="btn icon" type="button" aria-label="Zoom out">−</button>
+      <button id="zIn" class="btn icon" type="button" aria-label="Zoom in">+</button>
+      <button id="zFit" class="btn" type="button">Fit</button>
+      <button id="zNative" class="btn" type="button" title="One source pixel per screen pixel">1×</button>
+      <span id="zoomVal" class="zoomval">—</span>
+      <span id="pinChip" class="pinchip" hidden></span>
+      <button id="unpinBtn" class="btn" type="button" hidden>Clear pin</button>
+    </div>
+
+    <div id="pair" class="pair">
+      <figure class="pane">
+        <div class="pane-head">
+          <span class="pane-title"><span class="side-tag">Left</span><span id="nameL">CT</span></span>
+          <div id="segL" class="seg" role="group" aria-label="Left image source"></div>
+        </div>
+        <div id="stageL" class="stage">
+          <canvas id="cvL" tabindex="0" role="img" aria-label="Left image"></canvas>
+          <div id="emptyL" class="empty"></div>
+        </div>
+        <figcaption class="foot">
+          <div class="legend"><span id="loL">0</span><i id="rampL" class="ramp"></i><span id="hiL">255</span><span id="capL" class="cap"></span></div>
+          <div id="readL" class="read" aria-live="off"><span class="rc"></span><span class="rv"></span></div>
+        </figcaption>
+      </figure>
+
+      <figure class="pane">
+        <div class="pane-head">
+          <span class="pane-title"><span class="side-tag">Right</span><span id="nameR">Focus prediction</span></span>
+          <div class="seg-wrap" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+            <div id="segR" class="seg" role="group" aria-label="Right image source"></div>
+            <a id="dlInk" class="dl" aria-disabled="true">Download Focus PNG</a>
+          </div>
+        </div>
+        <div id="stageR" class="stage">
+          <canvas id="cvR" tabindex="0" role="img" aria-label="Right image"></canvas>
+          <div id="emptyR" class="empty"></div>
+        </div>
+        <figcaption class="foot">
+          <div class="legend"><span id="loR">0</span><i id="rampR" class="ramp"></i><span id="hiR">255</span><span id="capR" class="cap"></span></div>
+          <div id="readR" class="read" aria-live="off"><span class="rc"></span><span class="rv"></span></div>
+        </figcaption>
+      </figure>
+    </div>
+
+    <p class="keys"><kbd>J</kbd> <kbd>K</kbd> next and previous view · <kbd>+</kbd> <kbd>−</kbd> or wheel zoom · drag pans · <kbd>0</kbd> fit · <kbd>1</kbd> pixel scale · arrows pan · click pins a point · <kbd>Esc</kbd> clears pin · <kbd>O</kbd> ink on CT · <kbd>L</kbd> cycle left source</p>
+    <p id="licenceLine" class="keys licence-line" hidden></p>
+  </main>
+</div>
+
+<script>
+'use strict';
+const DEMO=/*DATA*/null;
+
+/* ------------------------------------------------------------------ *
+ * Configuration
+ * ------------------------------------------------------------------ */
+const CFG = {
+  pngPrefix: 'data:image/png;base64,',
+  sizeMin: 384,
+  sizeMax: 1024,
+  sizeDefault: 512,
+  maxScreenPerSource: 48,   // deepest zoom, screen px per source px
+  cacheLimit: 8,            // decoded views kept in memory
+  diffGain: 4,
+  gold: [232, 176, 58],
+  goldOpacity: 0.9,
+  colors: { well: '#040806', teal: '#22d3be', ivory: '#ede7d8', shade: 'rgba(0,0,0,0.65)' },
+};
+const OFFLINE = DEMO !== null && typeof DEMO === 'object';
+
+const LEFT_MODES = {
+  ct:   { label: 'CT',                title: 'CT',                           layer: 'ct',   ramp: '',     lo: '0', hi: '255', cap: 'CT intensity, raw uint8',                  read: 'CT' },
+  crop: { label: 'Crop',              title: 'Independent crop prediction',  layer: 'crop', ramp: '',     lo: '0', hi: '255', cap: 'Standalone crop prediction, raw uint8',    read: 'Crop', offline: true },
+  ref:  { label: 'Reference',         title: 'Full reference prediction',    layer: 'ref',  ramp: '',     lo: '0', hi: '255', cap: 'Full reference prediction, raw uint8',     read: 'Ref',  offline: true },
+  diff: { label: '|Crop − Ref| ×4',   title: '|Crop − Reference| ×4',        layer: 'diff', ramp: '',     lo: '0', hi: '64+', cap: 'Absolute difference ×4, clamped at 255',   read: '|Δ|×4', offline: true },
+};
+const RIGHT_MODES = {
+  ink:     { label: 'Focus',     title: 'Focus prediction',       layer: 'ink', ramp: '',     lo: '0', hi: '255', cap: 'Focus prediction, raw uint8',                read: 'Focus' },
+  overlay: { label: 'Ink on CT', title: 'Focus ink over CT',      layer: 'ink', ramp: 'gold', lo: '0', hi: '255', cap: 'Gold opacity follows Focus value over raw CT', read: 'Focus' },
+};
+
+/* ------------------------------------------------------------------ *
+ * DOM
+ * ------------------------------------------------------------------ */
+const $ = (id) => document.getElementById(id);
+const D = {
+  appName: $('appName'), status: $('status'), badge: $('modeBadge'),
+  tabs: $('tabs'), ov: $('ov'), ovWrap: $('ovWrap'), ovSubject: $('ovSubject'), ovCursor: $('ovCursor'), ovHint: $('ovHint'),
+  liveBlock: $('liveBlock'), form: $('reqForm'), inX: $('inX'), inY: $('inY'), inS: $('inS'),
+  renderBtn: $('renderBtn'), reqState: $('reqState'), reqText: $('reqText'), reqMsg: $('reqMsg'), retryBtn: $('retryBtn'),
+  prev: $('prevBtn'), next: $('nextBtn'), strip: $('strip'), pos: $('viewPos'),
+  zOut: $('zOut'), zIn: $('zIn'), zFit: $('zFit'), zNative: $('zNative'), zoomVal: $('zoomVal'),
+  pinChip: $('pinChip'), unpin: $('unpinBtn'), dl: $('dlInk'), checks: $('checks'),
+  st: {
+    subject: $('stSubject'), label: $('stLabel'), footX: $('stFootX'), footY: $('stFootY'), size: $('stSize'),
+    calls: $('stCalls'), hits: $('stHits'), tiles: $('stTiles'), chunks: $('stChunks'), total: $('stTotal'),
+    mismatch: $('stMismatch'), changed: $('stChanged'), barCalls: $('barCalls'), barReuse: $('barReuse'),
+  },
+};
+const panes = [
+  { key: 'left',  cv: $('cvL'), stage: $('stageL'), empty: $('emptyL'), name: $('nameL'), seg: $('segL'),
+    lo: $('loL'), hi: $('hiL'), ramp: $('rampL'), cap: $('capL'), read: $('readL'), size: 0, ctx: null },
+  { key: 'right', cv: $('cvR'), stage: $('stageR'), empty: $('emptyR'), name: $('nameR'), seg: $('segR'),
+    lo: $('loR'), hi: $('hiR'), ramp: $('rampR'), cap: $('capR'), read: $('readR'), size: 0, ctx: null },
+];
+panes.forEach((p) => { p.ctx = p.cv.getContext('2d'); p.rc = p.read.querySelector('.rc'); p.rv = p.read.querySelector('.rv'); });
+
+/* ------------------------------------------------------------------ *
+ * State
+ * ------------------------------------------------------------------ */
+const S = {
+  name: 'Rapido Focus',
+  subjects: [],
+  si: 0, vi: -1, lastBySubject: [],
+  left: 'ct', right: 'ink',
+  zoom: 1, cu: 0.5, cv: 0.5,      // zoom factor over fit and normalized centre
+  hover: null,                     // {u,v} normalized in current view
+  pin: null,                       // {gx,gy} global source coords (pixel centre)
+  layers: null, viewTok: 0,
+  pending: null, ovHover: null,    // live selection and overview hover
+  busy: false, seq: 0, timer: 0, t0: 0,
+};
+
+/* ------------------------------------------------------------------ *
+ * Helpers
+ * ------------------------------------------------------------------ */
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const fmt = (n) => (Number.isInteger(n) ? n.toLocaleString('en-US') : '—');
+const dpr = () => Math.max(1, window.devicePixelRatio || 1);
+function setText(node, text) { node.textContent = text == null ? '' : String(text); }
+function el(tag, cls, text) { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = String(text); return n; }
+function setStatus(text, isErr) { setText(D.status, text); D.status.classList.toggle('err', !!isErr); }
+const curSub = () => S.subjects[S.si] || null;
+const curView = () => { const s = curSub(); return s && S.vi >= 0 ? s.views[S.vi] || null : null; };
+const safeName = (s) => String(s).replace(/[^A-Za-z0-9_-]+/g, '_').slice(0, 60) || 'subject';
+
+/* ------------------------------------------------------------------ *
+ * Data validation, everything from data is treated as inert values
+ * ------------------------------------------------------------------ */
+const B64 = /^[A-Za-z0-9+/]+={0,2}$/;
+function isPng(s) { return typeof s === 'string' && s.startsWith(CFG.pngPrefix) && s.length > CFG.pngPrefix.length + 8 && B64.test(s.slice(CFG.pngPrefix.length)); }
+const nonNegInt = (v) => (Number.isInteger(v) && v >= 0 ? v : null);
+
+function cleanView(v) {
+  if (!v || typeof v !== 'object') return null;
+  const o = {};
+  for (const k of ['x', 'y', 'w', 'h']) { if (!Number.isInteger(v[k])) return null; o[k] = v[k]; }
+  if (o.w <= 0 || o.h <= 0 || !isPng(v.ct) || !isPng(v.ink)) return null;
+  o.ct = v.ct; o.ink = v.ink;
+  o.label = typeof v.label === 'string' ? v.label.slice(0, 200) : '';
+  for (const k of ['calls', 'hits', 'tiles', 'chunks', 'totalChunks']) o[k] = nonNegInt(v[k]);
+  if (OFFLINE) {
+    o.ref = isPng(v.ref) ? v.ref : null;
+    o.crop = isPng(v.crop) ? v.crop : null;
+    o.changed = nonNegInt(v.changed);
+    o.mismatch = nonNegInt(v.mismatch);
+  }
+  return o;
+}
+function cleanSubject(s) {
+  if (!s || typeof s !== 'object' || !Number.isInteger(s.w) || !Number.isInteger(s.h) || s.w <= 0 || s.h <= 0) return null;
+  return {
+    name: typeof s.name === 'string' && s.name ? s.name.slice(0, 120) : 'Subject',
+    w: s.w, h: s.h,
+    thumb: isPng(s.thumb) ? s.thumb : null,
+    views: Array.isArray(s.views) ? s.views.map(cleanView).filter(Boolean) : [],
+  };
+}
+
+/* ------------------------------------------------------------------ *
+ * Credits, offline evidence only. Links are plain anchors to a few known
+ * hosts. Nothing is loaded from them. Any other address is shown as text.
+ * ------------------------------------------------------------------ */
+const LINK_HOSTS = new Set(['scrollprize.org', 'github.com', 'huggingface.co', 'creativecommons.org']);
+const SECURE_SCHEME = 'https';
+const short = (s, n) => (typeof s === 'string' ? s.slice(0, n) : '');
+function safeHref(h) {
+  if (typeof h !== 'string' || h.length > 300) return null;
+  let u;
+  try { u = new URL(h); } catch (_) { return null; }
+  return u.protocol === SECURE_SCHEME + ':' && LINK_HOSTS.has(u.hostname) && !u.username && !u.password ? u.href : null;
+}
+function link(text, href) {
+  const h = safeHref(href);
+  if (!h) return document.createTextNode(text);
+  const a = el('a', 'ext', text);
+  a.href = h; a.target = '_blank'; a.rel = 'noopener noreferrer';
+  return a;
+}
+function renderCredits(c) {
+  if (!OFFLINE || !c || typeof c !== 'object' || !Array.isArray(c.sources)) return;
+  const list = $('creditList'), scope = $('creditScope'), line = $('licenceLine');
+  list.replaceChildren(); scope.replaceChildren(); line.replaceChildren();
+  for (const s of c.sources.slice(0, 12)) {
+    if (!s || typeof s !== 'object') continue;
+    const li = el('li', null, `${short(s.what, 120)} from `);
+    li.append(link(short(s.name, 120), s.href));
+    if (safeHref(s.licence)) li.append(' (', link('licence', s.licence), ')');
+    list.append(li);
+  }
+  const lic = c.licence && typeof c.licence === 'object' ? c.licence : {};
+  const name = short(lic.name, 40) || 'the stated licence';
+  for (const t of [...(Array.isArray(c.scope) ? c.scope.slice(0, 6) : []), c.changes, c.endorsement]) {
+    if (typeof t === 'string' && t) scope.append(el('p', null, t.slice(0, 400)));
+  }
+  line.append(`${short(c.line, 200)} `, link(name, lic.href), '. Credits and scope are in the side panel.');
+  $('creditBlock').hidden = !list.children.length;
+  line.hidden = false;
+}
+
+/* ------------------------------------------------------------------ *
+ * PNG decoding, local only, no network
+ * ------------------------------------------------------------------ */
+function pngBytes(uri) {
+  const s = atob(uri.slice(CFG.pngPrefix.length));
+  const b = new Uint8Array(s.length);
+  for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i);
+  return b;
+}
+function imgFromBlob(blob) {
+  return new Promise((res, rej) => {
+    const url = URL.createObjectURL(blob);
+    const img = new Image();
+    img.onload = () => { URL.revokeObjectURL(url); res(img); };
+    img.onerror = () => { URL.revokeObjectURL(url); rej(new Error('decode')); };
+    img.src = url;
+  });
+}
+/** Decode a PNG into a drawable canvas plus a uint8 gray array (R channel of monochrome PNG). */
+async function decodeGray(bytes) {
+  const blob = new Blob([bytes], { type: 'image/png' });
+  let src = null;
+  if (typeof createImageBitmap === 'function') {
+    try { src = await createImageBitmap(blob, { colorSpaceConversion: 'none', premultiplyAlpha: 'none' }); } catch (e) { src = null; }
+  }
+  if (!src) src = await imgFromBlob(blob);
+  const w = src.width || src.naturalWidth, h = src.height || src.naturalHeight;
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  const x = c.getContext('2d');
+  x.drawImage(src, 0, 0);
+  if (src.close) src.close();
+  const d = x.getImageData(0, 0, w, h).data;
+  const g = new Uint8Array(w * h);
+  for (let i = 0, j = 0; i < g.length; i++, j += 4) g[i] = d[j];
+  return { w, h, g, canvas: c };
+}
+function grayCanvas(w, h, g) {
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  const x = c.getContext('2d'); const id = x.createImageData(w, h); const d = id.data;
+  for (let i = 0, j = 0; i < g.length; i++, j += 4) { d[j] = d[j + 1] = d[j + 2] = g[i]; d[j + 3] = 255; }
+  x.putImageData(id, 0, 0);
+  return c;
+}
+function makeDiff(a, b) {
+  if (!a || !b || a.w !== b.w || a.h !== b.h) return null;
+  const g = new Uint8Array(a.g.length);
+  for (let i = 0; i < g.length; i++) g[i] = Math.min(255, Math.abs(a.g[i] - b.g[i]) * CFG.diffGain);
+  return { w: a.w, h: a.h, g, canvas: grayCanvas(a.w, a.h, g) };
+}
+function makeGold(ink) {
+  const c = document.createElement('canvas'); c.width = ink.w; c.height = ink.h;
+  const x = c.getContext('2d'); const id = x.createImageData(ink.w, ink.h); const d = id.data;
+  const [r, gg, b] = CFG.gold;
+  for (let i = 0, j = 0; i < ink.g.length; i++, j += 4) { d[j] = r; d[j + 1] = gg; d[j + 2] = b; d[j + 3] = Math.round(ink.g[i] * CFG.goldOpacity); }
+  x.putImageData(id, 0, 0);
+  return c;
+}
+async function buildLayers(v) {
+  const inkBytes = pngBytes(v.ink);
+  const [ct, ink, ref, crop] = await Promise.all([
+    decodeGray(pngBytes(v.ct)), decodeGray(inkBytes),
+    v.ref ? decodeGray(pngBytes(v.ref)) : null,
+    v.crop ? decodeGray(pngBytes(v.crop)) : null,
+  ]);
+  return {
+    ct, ink, ref, crop,
+    diff: makeDiff(crop, ref),
+    gold: makeGold(ink),
+    inkUrl: URL.createObjectURL(new Blob([inkBytes], { type: 'image/png' })),
+  };
+}
+const layerCache = new Map();
+function getLayers(v) {
+  let p = layerCache.get(v);
+  if (p) { layerCache.delete(v); layerCache.set(v, p); return p; }
+  p = buildLayers(v);
+  layerCache.set(v, p);
+  p.catch(() => layerCache.delete(v));
+  while (layerCache.size > CFG.cacheLimit) {
+    const [k, old] = layerCache.entries().next().value;
+    layerCache.delete(k);
+    old.then((L) => { if (L !== S.layers) URL.revokeObjectURL(L.inkUrl); }, () => {});
+  }
+  return p;
+}
+const thumbCache = new Map();
+function getThumb(sub) {
+  if (!sub.thumb) return Promise.resolve(null);
+  let p = thumbCache.get(sub);
+  if (!p) { p = decodeGray(pngBytes(sub.thumb)).then((t) => t.canvas).catch(() => null); thumbCache.set(sub, p); }
+  return p;
+}
+
+/* ------------------------------------------------------------------ *
+ * View geometry, shared by both panes
+ * ------------------------------------------------------------------ */
+const paneSize = () => panes[0].size || panes[1].size || 1;
+function srcWidth() { return S.layers ? S.layers.ct.w : (curView() ? curView().w : 1); }
+function maxZoom() { return Math.max(1, CFG.maxScreenPerSource * srcWidth() / paneSize()); }
+function clampCenter() {
+  S.zoom = clamp(S.zoom, 1, maxZoom());
+  const h = 0.5 / S.zoom;
+  S.cu = clamp(S.cu, h, 1 - h); S.cv = clamp(S.cv, h, 1 - h);
+}
+function zoomAt(factor, u, v) {
+  const z0 = S.zoom, z1 = clamp(z0 * factor, 1, maxZoom());
+  if (u == null) { const pn = pinNorm(); if (pn) { u = pn.u; v = pn.v; } else { u = S.cu; v = S.cv; } }
+  S.cu = u - (u - S.cu) * z0 / z1;
+  S.cv = v - (v - S.cv) * z0 / z1;
+  S.zoom = z1; clampCenter(); schedule();
+}
+function fit() { S.zoom = 1; S.cu = S.cv = 0.5; schedule(); }
+function native() {
+  const target = srcWidth() / paneSize();
+  zoomAt(target / S.zoom);
+}
+function panBy(du, dv) { S.cu += du; S.cv += dv; clampCenter(); schedule(); }
+function pinNorm() {
+  const v = curView(); if (!S.pin || !v) return null;
+  const u = (S.pin.gx - v.x) / v.w, w = (S.pin.gy - v.y) / v.h;
+  return u >= 0 && u < 1 && w >= 0 && w < 1 ? { u, v: w } : null;
+}
+function eventNorm(p, e) {
+  const r = p.cv.getBoundingClientRect(), k = S.zoom * p.size;
+  const u = S.cu + (e.clientX - r.left - p.size / 2) / k;
+  const v = S.cv + (e.clientY - r.top - p.size / 2) / k;
+  return u >= 0 && u < 1 && v >= 0 && v < 1 ? { u, v } : null;
+}
+
+/* ------------------------------------------------------------------ *
+ * Painting
+ * ------------------------------------------------------------------ */
+let rafId = 0;
+function schedule() { if (!rafId) rafId = requestAnimationFrame(paintAll); }
+function paintAll() {
+  rafId = 0;
+  panes.forEach(paintPane);
+  drawOverview();
+  updateReadouts();
+  updateZoomUi();
+}
+function paneSources(p) {
+  const L = S.layers; if (!L) return [];
+  if (p.key === 'left') { const m = LEFT_MODES[S.left]; return L[m.layer] ? [L[m.layer].canvas] : []; }
+  return S.right === 'overlay' ? [L.ct.canvas, L.gold] : [L.ink.canvas];
+}
+function paneLayer(p) {
+  const L = S.layers; if (!L) return null;
+  return p.key === 'left' ? L[LEFT_MODES[S.left].layer] : L.ink;
+}
+function drawClipped(ctx, src, ox, oy, k, side) {
+  const iw = src.width, ih = src.height, sx = k / iw, sy = k / ih;
+  const x0 = Math.max(0, Math.floor(-ox / sx)), y0 = Math.max(0, Math.floor(-oy / sy));
+  const x1 = Math.min(iw, Math.ceil((side - ox) / sx)), y1 = Math.min(ih, Math.ceil((side - oy) / sy));
+  if (x1 <= x0 || y1 <= y0) return;
+  ctx.drawImage(src, x0, y0, x1 - x0, y1 - y0, ox + x0 * sx, oy + y0 * sy, (x1 - x0) * sx, (y1 - y0) * sy);
+}
+function paintPane(p) {
+  const ctx = p.ctx, side = p.size, r = dpr();
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.fillStyle = CFG.colors.well; ctx.fillRect(0, 0, p.cv.width, p.cv.height);
+  const layer = paneLayer(p);
+  if (!layer || !side) return;
+  ctx.setTransform(r, 0, 0, r, 0, 0);
+  ctx.imageSmoothingEnabled = false;
+  const k = S.zoom * side, ox = side / 2 - S.cu * k, oy = side / 2 - S.cv * k;
+  for (const src of paneSources(p)) drawClipped(ctx, src, ox, oy, k, side);
+  const pn = pinNorm();
+  if (pn) drawMarker(ctx, layer, pn, side, k, ox, oy, CFG.colors.ivory, true);
+  if (S.hover) drawMarker(ctx, layer, S.hover, side, k, ox, oy, CFG.colors.teal, false);
+}
+/** Crosshair with a gap that leaves the inspected source pixel uncovered, plus a pixel box when large enough. */
+function drawMarker(ctx, layer, pt, side, k, ox, oy, color, isPin) {
+  const cw = k / layer.w, ch = k / layer.h;
+  const px = Math.min(layer.w - 1, Math.floor(pt.u * layer.w)), py = Math.min(layer.h - 1, Math.floor(pt.v * layer.h));
+  const x0 = ox + px * cw, y0 = oy + py * ch;
+  const cx = Math.round(x0 + cw / 2) + 0.5, cy = Math.round(y0 + ch / 2) + 0.5;
+  const gx = Math.max(6, cw / 2 + 4), gy = Math.max(6, ch / 2 + 4);
+  const len = isPin ? 14 : side;
+  const segs = [
+    [Math.max(0, cx - gx - len), cy, cx - gx, cy], [cx + gx, cy, Math.min(side, cx + gx + len), cy],
+    [cx, Math.max(0, cy - gy - len), cx, cy - gy], [cx, cy + gy, cx, Math.min(side, cy + gy + len)],
+  ];
+  for (const [lw, col] of [[3, CFG.colors.shade], [1, color]]) {
+    ctx.lineWidth = lw; ctx.strokeStyle = col; ctx.beginPath();
+    for (const s of segs) { ctx.moveTo(s[0], s[1]); ctx.lineTo(s[2], s[3]); }
+    if (cw >= 6) ctx.rect(Math.round(x0) - 0.5, Math.round(y0) - 0.5, Math.round(cw) + 1, Math.round(ch) + 1);
+    ctx.stroke();
+  }
+}
+
+/* Overview */
+const ovGeom = { w: 0, h: 0 };
+function layoutOverview() {
+  const sub = curSub(); if (!sub) return;
+  const wrapW = D.ovWrap.clientWidth; if (!wrapW) return;
+  const maxH = 260;
+  let w = wrapW, h = w * sub.h / sub.w;
+  if (h > maxH) { h = maxH; w = h * sub.w / sub.h; }
+  ovGeom.w = Math.round(w); ovGeom.h = Math.round(h);
+  const r = dpr();
+  D.ov.style.width = ovGeom.w + 'px'; D.ov.style.height = ovGeom.h + 'px';
+  D.ov.width = Math.round(ovGeom.w * r); D.ov.height = Math.round(ovGeom.h * r);
+  schedule();
+}
+let ovThumb = null;
+function drawOverview() {
+  const sub = curSub(); if (!sub || !ovGeom.w) return;
+  const ctx = D.ov.getContext('2d'), W = ovGeom.w, H = ovGeom.h, f = W / sub.w;
+  ctx.setTransform(dpr(), 0, 0, dpr(), 0, 0);
+  ctx.fillStyle = CFG.colors.well; ctx.fillRect(0, 0, W, H);
+  if (ovThumb) { ctx.imageSmoothingEnabled = W < ovThumb.width; ctx.drawImage(ovThumb, 0, 0, W, H); }
+  const box = (x, y, w, h) => ctx.strokeRect(Math.round(x * f) + 0.5, Math.round(y * f) + 0.5, Math.max(1, Math.round(w * f) - 1), Math.max(1, Math.round(h * f) - 1));
+  ctx.lineWidth = 1; ctx.setLineDash([]);
+  ctx.strokeStyle = 'rgba(237,231,216,0.38)';
+  sub.views.forEach((v, i) => { if (i !== S.vi) box(v.x, v.y, v.w, v.h); });
+  const ghost = !OFFLINE && !S.busy && S.ovHover ? liveRectAt(S.ovHover.gx, S.ovHover.gy) : null;
+  if (ghost) { ctx.setLineDash([2, 3]); ctx.strokeStyle = 'rgba(237,231,216,0.7)'; box(ghost.x, ghost.y, ghost.s, ghost.s); }
+  if (!OFFLINE && S.pending) { ctx.setLineDash([4, 3]); ctx.lineWidth = 1.5; ctx.strokeStyle = '#e6a446'; box(S.pending.x, S.pending.y, S.pending.s, S.pending.s); }
+  ctx.setLineDash([]);
+  const v = curView();
+  if (v) {
+    ctx.lineWidth = 3; ctx.strokeStyle = CFG.colors.shade; box(v.x, v.y, v.w, v.h);
+    ctx.lineWidth = 1.5; ctx.strokeStyle = CFG.colors.teal; box(v.x, v.y, v.w, v.h);
+    if (S.zoom > 1.01) {
+      const h = 0.5 / S.zoom;
+      ctx.lineWidth = 1; ctx.strokeStyle = CFG.colors.ivory;
+      box(v.x + (S.cu - h) * v.w, v.y + (S.cv - h) * v.h, v.w / S.zoom, v.h / S.zoom);
+    }
+  }
+  if (S.pin) {
+    const x = Math.round(S.pin.gx * f) + 0.5, y = Math.round(S.pin.gy * f) + 0.5;
+    ctx.lineWidth = 1; ctx.strokeStyle = CFG.colors.ivory; ctx.beginPath();
+    ctx.moveTo(x - 5, y); ctx.lineTo(x + 5, y); ctx.moveTo(x, y - 5); ctx.lineTo(x, y + 5); ctx.stroke();
+  }
+}
+
+/* ------------------------------------------------------------------ *
+ * Readouts, legends, stats
+ * ------------------------------------------------------------------ */
+function sample(layer, u, v) {
+  if (!layer) return null;
+  const x = Math.min(layer.w - 1, Math.floor(u * layer.w)), y = Math.min(layer.h - 1, Math.floor(v * layer.h));
+  return layer.g[y * layer.w + x];
+}
+const pad3 = (n) => (n == null ? '—' : String(n).padStart(3, ' '));
+function updateReadouts() {
+  const v = curView(), L = S.layers;
+  const pt = S.hover || pinNorm();
+  for (const p of panes) {
+    if (!v || !L || !pt) {
+      p.rc.className = 'rc idle';
+      setText(p.rc, L ? 'Point at either image to read matched pixel values' : '');
+      setText(p.rv, '');
+      continue;
+    }
+    const lx = Math.min(v.w - 1, Math.floor(pt.u * v.w)), ly = Math.min(v.h - 1, Math.floor(pt.v * v.h));
+    p.rc.className = 'rc';
+    setText(p.rc, `${S.hover ? '' : 'pin  '}x ${fmt(v.x + lx)}  y ${fmt(v.y + ly)}  ·  in view ${lx}, ${ly}`);
+    let txt;
+    if (p.key === 'left') {
+      const m = LEFT_MODES[S.left];
+      txt = `${m.read} ${pad3(sample(L[m.layer], pt.u, pt.v))}`;
+      if (S.left === 'diff') txt += `  ·  crop ${pad3(sample(L.crop, pt.u, pt.v))}  ref ${pad3(sample(L.ref, pt.u, pt.v))}`;
+    } else {
+      txt = `Focus ${pad3(sample(L.ink, pt.u, pt.v))}`;
+      if (S.right === 'overlay') txt += `  ·  CT ${pad3(sample(L.ct, pt.u, pt.v))}`;
+    }
+    setText(p.rv, txt);
+  }
+  const pn = pinNorm();
+  D.pinChip.hidden = D.unpin.hidden = !S.pin;
+  if (S.pin) setText(D.pinChip, `Pinned x ${fmt(Math.floor(S.pin.gx))} y ${fmt(Math.floor(S.pin.gy))}${pn ? '' : ' · outside view'}`);
+}
+function updateZoomUi() {
+  const v = curView();
+  if (!v || !S.layers) { setText(D.zoomVal, '—'); return; }
+  const per = S.zoom * paneSize() / srcWidth();
+  setText(D.zoomVal, `${S.zoom.toFixed(S.zoom < 10 ? 2 : 1)}× · ${per.toFixed(per < 10 ? 2 : 1)} screen px per pixel`);
+  D.zOut.disabled = S.zoom <= 1.0001; D.zIn.disabled = S.zoom >= maxZoom() - 1e-6;
+}
+function applyLegends() {
+  const defs = [[panes[0], LEFT_MODES[S.left]], [panes[1], RIGHT_MODES[S.right]]];
+  for (const [p, m] of defs) {
+    setText(p.name, m.title); setText(p.lo, m.lo); setText(p.hi, m.hi); setText(p.cap, m.cap);
+    p.ramp.className = 'ramp' + (m.ramp ? ' ' + m.ramp : '');
+    p.cv.setAttribute('aria-label', `${p.key === 'left' ? 'Left' : 'Right'} image, ${m.title}`);
+  }
+  for (const b of panes[0].seg.children) b.setAttribute('aria-pressed', String(b.dataset.mode === S.left));
+  for (const b of panes[1].seg.children) b.setAttribute('aria-pressed', String(b.dataset.mode === S.right));
+}
+function syncModeAvailability() {
+  const L = S.layers;
+  for (const b of panes[0].seg.children) {
+    const m = LEFT_MODES[b.dataset.mode];
+    b.disabled = !!(L && !L[m.layer]);
+  }
+  if (L && !L[LEFT_MODES[S.left].layer]) S.left = 'ct';
+  applyLegends();
+}
+function countText(n, v) {
+  if (n == null) return '—';
+  if (n === 0) return '0 px · identical';
+  const pct = 100 * n / (v.w * v.h);
+  return `${fmt(n)} px · ${pct < 0.01 ? pct.toExponential(1) : pct.toFixed(3)} %`;
+}
+function renderStats(v) {
+  const st = D.st, sub = curSub();
+  setText(st.subject, sub ? sub.name : '—');
+  if (!v) {
+    for (const k of ['label', 'footX', 'footY', 'size', 'calls', 'hits', 'tiles', 'chunks', 'total', 'mismatch', 'changed']) setText(st[k], '—');
+    st.barCalls.style.width = st.barReuse.style.width = '0';
+    return;
+  }
+  setText(st.label, v.label || '—');
+  setText(st.footX, `${fmt(v.x)} – ${fmt(v.x + v.w - 1)}`);
+  setText(st.footY, `${fmt(v.y)} – ${fmt(v.y + v.h - 1)}`);
+  setText(st.size, `${fmt(v.w)} × ${fmt(v.h)} px`);
+  setText(st.calls, fmt(v.calls)); setText(st.hits, fmt(v.hits)); setText(st.tiles, fmt(v.tiles));
+  setText(st.chunks, fmt(v.chunks)); setText(st.total, fmt(v.totalChunks));
+  const tot = (v.calls || 0) + (v.hits || 0);
+  st.barCalls.style.width = tot ? (100 * (v.calls || 0) / tot).toFixed(2) + '%' : '0';
+  st.barReuse.style.width = tot ? (100 * (v.hits || 0) / tot).toFixed(2) + '%' : '0';
+  if (OFFLINE) { setText(st.mismatch, countText(v.mismatch, v)); setText(st.changed, countText(v.changed, v)); }
+}
+
+/* ------------------------------------------------------------------ *
+ * Navigation
+ * ------------------------------------------------------------------ */
+function buildTabs() {
+  D.tabs.hidden = !OFFLINE;
+  D.tabs.replaceChildren();
+  S.subjects.forEach((s, i) => {
+    const b = el('button', 'btn'); b.type = 'button'; b.setAttribute('role', 'tab');
+    b.append(el('span', null, s.name), el('span', 'cnt num', s.views.length));
+    b.setAttribute('aria-selected', String(i === S.si)); b.tabIndex = i === S.si ? 0 : -1;
+    b.addEventListener('click', () => switchSubject(i));
+    D.tabs.append(b);
+  });
+}
+function buildStrip() {
+  const sub = curSub();
+  D.strip.replaceChildren();
+  if (!sub || !sub.views.length) { D.strip.append(el('span', 'none', OFFLINE ? 'No saved views' : 'No views yet')); }
+  else sub.views.forEach((v, i) => {
+    const b = el('button', 'btn', i + 1); b.type = 'button';
+    const desc = `View ${i + 1}, x ${v.x} y ${v.y}, ${v.w} px${v.label ? ', ' + v.label : ''}`;
+    b.title = desc; b.setAttribute('aria-label', desc);
+    b.addEventListener('click', () => selectView(i));
+    D.strip.append(b);
+  });
+  markNav();
+}
+function markNav() {
+  const sub = curSub(), n = sub ? sub.views.length : 0;
+  [...D.strip.querySelectorAll('button')].forEach((b, i) => {
+    if (i === S.vi) { b.setAttribute('aria-current', 'true'); b.scrollIntoView({ block: 'nearest', inline: 'nearest' }); }
+    else b.removeAttribute('aria-current');
+  });
+  D.prev.disabled = n === 0 || S.vi <= 0;
+  D.next.disabled = n === 0 || S.vi >= n - 1;
+  setText(D.pos, n ? `${S.vi >= 0 ? S.vi + 1 : '–'} / ${n}` : '0 / 0');
+}
+function step(d) {
+  const sub = curSub(); if (!sub || !sub.views.length) return;
+  selectView(clamp(S.vi < 0 ? 0 : S.vi + d, 0, sub.views.length - 1));
+}
+function setEmpty(text) { for (const p of panes) { p.empty.hidden = !text; setText(p.empty, text || ''); } }
+
+async function selectView(i) {
+  const sub = curSub(); if (!sub || i < 0 || i >= sub.views.length) return;
+  if (i === S.vi && S.layers) return;
+  const prev = curView(), v = sub.views[i], tok = ++S.viewTok;
+  S.vi = i; S.lastBySubject[S.si] = i;
+  markNav(); renderStats(v);
+  D.dl.setAttribute('aria-disabled', 'true'); D.dl.removeAttribute('href');
+  if (!S.layers) setEmpty('Decoding images');
+  let L;
+  try { L = await getLayers(v); }
+  catch (e) {
+    if (tok !== S.viewTok) return;
+    S.layers = null; setEmpty('The images in this view could not be decoded'); schedule();
+    return;
+  }
+  if (tok !== S.viewTok) return;
+  S.layers = L; S.hover = null;
+  const pn = pinNorm();
+  if (pn && prev) {                       // keep the same global point and pixel scale across overlapping views
+    S.zoom = S.zoom * v.w / prev.w; S.cu = pn.u; S.cv = pn.v;
+  } else { S.pin = null; S.zoom = 1; S.cu = S.cv = 0.5; }
+  clampCenter();
+  syncModeAvailability(); setEmpty(null);
+  D.dl.href = L.inkUrl;
+  D.dl.download = `${safeName(sub.name)}_x${v.x}_y${v.y}_${v.w}_focus.png`;
+  D.dl.removeAttribute('aria-disabled');
+  schedule();
+}
+function switchSubject(i) {
+  if (i === S.si && S.vi >= 0) return;
+  S.si = i; S.vi = -1; S.layers = null; S.pin = null; S.hover = null; ovThumb = null; S.viewTok++;
+  buildTabs(); buildStrip(); renderStats(null); applyLegends();
+  const sub = curSub();
+  setText(D.ovSubject, sub ? `${sub.name} · ${fmt(sub.w)} × ${fmt(sub.h)}` : '');
+  layoutOverview();
+  if (sub) getThumb(sub).then((c) => { if (curSub() === sub) { ovThumb = c; schedule(); } });
+  D.dl.setAttribute('aria-disabled', 'true'); D.dl.removeAttribute('href');
+  if (sub && sub.views.length) selectView(S.lastBySubject[i] != null ? S.lastBySubject[i] : (OFFLINE ? 0 : sub.views.length - 1));
+  else setEmpty(OFFLINE ? 'No saved views for this subject' : 'Choose a region on the overview and press Render');
+  schedule();
+}
+
+/* ------------------------------------------------------------------ *
+ * Live requests
+ * ------------------------------------------------------------------ */
+function liveRectAt(gx, gy) {
+  const sub = curSub(); if (!sub) return null;
+  const s = parseSize(); if (s == null) return null;
+  return { x: clamp(Math.round(gx - s / 2), 0, Math.max(0, sub.w - s)), y: clamp(Math.round(gy - s / 2), 0, Math.max(0, sub.h - s)), s };
+}
+const intOf = (str) => (/^\s*\d+\s*$/.test(str) ? Number(str) : null);
+function parseSize() { const s = intOf(D.inS.value); return s != null && s >= CFG.sizeMin && s <= CFG.sizeMax ? s : null; }
+function readForm() {
+  const sub = curSub();
+  const x = intOf(D.inX.value), y = intOf(D.inY.value), s = intOf(D.inS.value);
+  if (x == null || y == null || s == null) return { err: 'Enter whole numbers for x, y and size' };
+  if (s < CFG.sizeMin || s > CFG.sizeMax) return { err: `Size must be from ${CFG.sizeMin} to ${CFG.sizeMax}` };
+  if (!sub || x + s > sub.w || y + s > sub.h) return { err: `The square must fit inside ${sub ? fmt(sub.w) + ' × ' + fmt(sub.h) : 'the subject'}` };
+  return { x, y, s };
+}
+function onFormInput() {
+  const r = readForm();
+  S.pending = r.err ? null : r;
+  D.reqMsg.classList.toggle('err', false);
+  schedule();
+}
+function setReq(state, text) { D.reqState.dataset.s = state; setText(D.reqText, text); }
+function setBusy(b) {
+  S.busy = b;
+  for (const n of [D.inX, D.inY, D.inS, D.renderBtn]) n.disabled = b;
+  D.ov.classList.toggle('busy', b);
+  if (b) { S.t0 = performance.now(); S.timer = setInterval(tickReq, 1000); }
+  else { clearInterval(S.timer); S.timer = 0; }
+}
+const elapsed = () => Math.round((performance.now() - S.t0) / 1000);
+function tickReq() { if (S.busy && D.reqState.dataset.s === 'working') setReq('working', `Working · ${elapsed()} s`); }
+
+async function onRender(e) {
+  e.preventDefault();
+  if (OFFLINE || S.busy) return;
+  const r = readForm();
+  if (r.err) { setText(D.reqMsg, r.err); D.reqMsg.classList.add('err'); return; }
+  D.reqMsg.classList.remove('err');
+  const req = { x: r.x, y: r.y, w: r.s, h: r.s };
+  const seq = ++S.seq;
+  const sub = curSub();
+  S.pending = { x: r.x, y: r.y, s: r.s };
+  setBusy(true); setReq('queued', 'Queued');
+  setText(D.reqMsg, `Region x ${fmt(req.x)} y ${fmt(req.y)}, ${req.w} px square`);
+  schedule();
+  try {
+    await new Promise((res) => requestAnimationFrame(() => res()));
+    setReq('working', 'Working · 0 s');
+    const resp = await fetch('window', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(req) });
+    let j = null;
+    try { j = await resp.json(); } catch (_) { j = null; }
+    if (seq !== S.seq || sub !== curSub()) return;                     // stale, ignore entirely
+    if (j && typeof j.error === 'string') throw new Error(j.error.slice(0, 300));
+    if (!resp.ok) throw new Error(`Server returned status ${resp.status}`);
+    const v = cleanView(j);
+    if (!v) throw new Error('The response was not a valid view');
+    if (v.x !== req.x || v.y !== req.y || v.w !== req.w || v.h !== req.h) throw new Error('The response does not match the requested region');
+    sub.views.push(v);
+    S.pending = null;
+    buildStrip(); buildTabs();
+    setReq('done', `Done in ${elapsed()} s`);
+    await selectView(sub.views.length - 1);
+  } catch (err) {
+    if (seq !== S.seq) return;
+    setReq('error', 'Failed');
+    setText(D.reqMsg, `Render failed — ${err && err.message ? err.message : 'network error'}`);
+    D.reqMsg.classList.add('err');
+  } finally {
+    if (seq === S.seq) { setBusy(false); schedule(); }
+  }
+}
+
+async function loadLive() {
+  setStatus('Loading state');
+  D.retryBtn.hidden = true;
+  try {
+    const resp = await fetch('state');
+    let j = null;
+    try { j = await resp.json(); } catch (_) { j = null; }
+    if (j && typeof j.error === 'string') throw new Error(j.error.slice(0, 300));
+    if (!resp.ok || !j) throw new Error(`State request returned status ${resp.status}`);
+    start(j);
+  } catch (err) {
+    setStatus('State unavailable', true);
+    setText(D.reqMsg, `Could not load state — ${err && err.message ? err.message : 'network error'}`);
+    D.reqMsg.classList.add('err');
+    D.retryBtn.hidden = false;
+    setEmpty('State could not be loaded');
+  }
+}
+
+/* ------------------------------------------------------------------ *
+ * Start
+ * ------------------------------------------------------------------ */
+function start(data) {
+  S.name = data && typeof data.name === 'string' && data.name ? data.name.slice(0, 80) : 'Rapido Focus';
+  S.subjects = (data && Array.isArray(data.subjects) ? data.subjects : []).map(cleanSubject).filter(Boolean);
+  if (!OFFLINE) S.subjects = S.subjects.slice(0, 1);
+  setText(D.appName, S.name);
+  document.title = `${S.name} · paired CT and ink prediction viewer`;
+  if (!S.subjects.length) { setStatus('No subjects in data', true); setEmpty('No subjects available'); return; }
+  const nViews = S.subjects.reduce((a, s) => a + s.views.length, 0);
+  setStatus(OFFLINE ? `${S.subjects.length} subjects · ${nViews} saved views` : 'Connected');
+  D.checks.hidden = !OFFLINE;
+  D.liveBlock.hidden = OFFLINE;
+  setText(D.ovHint, OFFLINE ? 'Click the overview to open the nearest saved view.' : '');
+  D.ovHint.hidden = !OFFLINE;
+  if (OFFLINE) renderCredits(data.credits);
+  if (!OFFLINE) {
+    const sub = S.subjects[0], s = Math.min(CFG.sizeDefault, sub.w, sub.h);
+    D.inS.value = String(clamp(s, CFG.sizeMin, CFG.sizeMax));
+    D.inX.value = String(Math.max(0, Math.floor((sub.w - Number(D.inS.value)) / 2)));
+    D.inY.value = String(Math.max(0, Math.floor((sub.h - Number(D.inS.value)) / 2)));
+    D.inX.max = String(Math.max(0, sub.w - CFG.sizeMin)); D.inY.max = String(Math.max(0, sub.h - CFG.sizeMin));
+    onFormInput();
+  }
+  S.si = -1;
+  switchSubject(0);
+}
+
+function buildSegments() {
+  for (const [p, modes] of [[panes[0], LEFT_MODES], [panes[1], RIGHT_MODES]]) {
+    p.seg.replaceChildren();
+    for (const [key, m] of Object.entries(modes)) {
+      if (m.offline && !OFFLINE) continue;
+      const b = el('button', 'btn', m.label); b.type = 'button'; b.dataset.mode = key; b.title = m.title;
+      b.addEventListener('click', () => {
+        if (p.key === 'left') S.left = key; else S.right = key;
+        applyLegends(); schedule();
+      });
+      p.seg.append(b);
+    }
+  }
+  applyLegends();
+}
+function cycleLeft() {
+  const keys = [...panes[0].seg.children].filter((b) => !b.disabled).map((b) => b.dataset.mode);
+  if (keys.length < 2) return;
+  S.left = keys[(keys.indexOf(S.left) + 1) % keys.length]; applyLegends(); schedule();
+}
+
+/* ------------------------------------------------------------------ *
+ * Interaction wiring
+ * ------------------------------------------------------------------ */
+const ptr = { map: new Map(), downX: 0, downY: 0, moved: false, dist: 0, mid: null };
+function paneOf(cv) { return panes.find((p) => p.cv === cv); }
+function pinchInfo() {
+  const [a, b] = [...ptr.map.values()];
+  return { dist: Math.hypot(a.x - b.x, a.y - b.y) || 1, mid: { clientX: (a.x + b.x) / 2, clientY: (a.y + b.y) / 2 } };
+}
+for (const p of panes) {
+  const cv = p.cv;
+  cv.addEventListener('pointerdown', (e) => {
+    if (!S.layers) return;
+    cv.setPointerCapture(e.pointerId);
+    ptr.map.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (ptr.map.size === 1) { ptr.downX = e.clientX; ptr.downY = e.clientY; ptr.moved = false; }
+    else if (ptr.map.size === 2) { ptr.moved = true; const pi = pinchInfo(); ptr.dist = pi.dist; ptr.mid = pi.mid; }
+  });
+  cv.addEventListener('pointermove', (e) => {
+    if (!S.layers) return;
+    const rec = ptr.map.get(e.pointerId);
+    if (rec) {
+      if (ptr.map.size === 1) {
+        if (!ptr.moved && Math.hypot(e.clientX - ptr.downX, e.clientY - ptr.downY) > 4) ptr.moved = true;
+        if (ptr.moved) { const k = S.zoom * p.size; panBy(-(e.clientX - rec.x) / k, -(e.clientY - rec.y) / k); }
+        rec.x = e.clientX; rec.y = e.clientY;
+      } else if (ptr.map.size === 2) {
+        rec.x = e.clientX; rec.y = e.clientY;
+        const pi = pinchInfo(), k = S.zoom * p.size;
+        panBy(-(pi.mid.clientX - ptr.mid.clientX) / k, -(pi.mid.clientY - ptr.mid.clientY) / k);
+        const at = eventNorm(p, pi.mid);
+        zoomAt(pi.dist / ptr.dist, at ? at.u : S.cu, at ? at.v : S.cv);
+        ptr.dist = pi.dist; ptr.mid = pi.mid;
+      }
+    }
+    S.hover = eventNorm(p, e);
+    schedule();
+  });
+  const end = (e) => {
+    const had = ptr.map.delete(e.pointerId);
+    if (had && e.type === 'pointerup' && ptr.map.size === 0 && !ptr.moved) togglePin(p, e);
+    if (ptr.map.size === 0) ptr.moved = false;
+  };
+  cv.addEventListener('pointerup', end);
+  cv.addEventListener('pointercancel', end);
+  cv.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') { S.hover = null; schedule(); } });
+  cv.addEventListener('wheel', (e) => {
+    if (!S.layers) return;
+    e.preventDefault();
+    const unit = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? p.size : 1;
+    const at = eventNorm(p, e);
+    zoomAt(Math.exp(-e.deltaY * unit * 0.0015), at ? at.u : null, at ? at.v : null);
+  }, { passive: false });
+}
+function togglePin(p, e) {
+  const v = curView(), at = eventNorm(p, e); if (!v || !at) return;
+  const gx = v.x + Math.min(v.w - 1, Math.floor(at.u * v.w)) + 0.5, gy = v.y + Math.min(v.h - 1, Math.floor(at.v * v.h)) + 0.5;
+  S.pin = S.pin && S.pin.gx === gx && S.pin.gy === gy ? null : { gx, gy };
+  schedule();
+}
+
+/* Overview */
+function ovGlobal(e) {
+  const sub = curSub(), r = D.ov.getBoundingClientRect(); if (!sub || !r.width) return null;
+  const gx = (e.clientX - r.left) / r.width * sub.w, gy = (e.clientY - r.top) / r.height * sub.h;
+  return gx >= 0 && gy >= 0 && gx < sub.w && gy < sub.h ? { gx, gy } : null;
+}
+D.ov.addEventListener('pointermove', (e) => {
+  const g = ovGlobal(e); S.ovHover = g;
+  setText(D.ovCursor, g ? `x ${fmt(Math.floor(g.gx))}  y ${fmt(Math.floor(g.gy))}` : '');
+  schedule();
+});
+D.ov.addEventListener('pointerleave', () => { S.ovHover = null; setText(D.ovCursor, ''); schedule(); });
+D.ov.addEventListener('click', (e) => {
+  const g = ovGlobal(e), sub = curSub(); if (!g || !sub) return;
+  if (OFFLINE) {
+    let best = -1, bd = Infinity;
+    sub.views.forEach((v, i) => { const d = Math.hypot(v.x + v.w / 2 - g.gx, v.y + v.h / 2 - g.gy); if (d < bd) { bd = d; best = i; } });
+    if (best >= 0) selectView(best);
+    return;
+  }
+  if (S.busy) return;
+  const r = liveRectAt(g.gx, g.gy);
+  if (!r) { setText(D.reqMsg, `Size must be from ${CFG.sizeMin} to ${CFG.sizeMax}`); D.reqMsg.classList.add('err'); return; }
+  D.inX.value = String(r.x); D.inY.value = String(r.y);
+  onFormInput();
+  setText(D.reqMsg, `Square placed at x ${fmt(r.x)} y ${fmt(r.y)}. Press Render to request it.`);
+});
+
+/* Controls */
+D.prev.addEventListener('click', () => step(-1));
+D.next.addEventListener('click', () => step(1));
+D.zIn.addEventListener('click', () => zoomAt(1.6));
+D.zOut.addEventListener('click', () => zoomAt(1 / 1.6));
+D.zFit.addEventListener('click', fit);
+D.zNative.addEventListener('click', native);
+D.unpin.addEventListener('click', () => { S.pin = null; schedule(); });
+D.form.addEventListener('submit', onRender);
+for (const n of [D.inX, D.inY, D.inS]) n.addEventListener('input', onFormInput);
+D.retryBtn.addEventListener('click', loadLive);
+D.tabs.addEventListener('keydown', (e) => {
+  if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+  e.preventDefault();
+  const n = S.subjects.length, i = (S.si + (e.key === 'ArrowRight' ? 1 : n - 1)) % n;
+  switchSubject(i); const b = D.tabs.children[i]; if (b) b.focus();
+});
+document.addEventListener('keydown', (e) => {
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  const t = e.target;
+  if (t && t.closest && t.closest('input,select,textarea')) return;
+  const onStage = t === document.body || (t && t.tagName === 'CANVAS' && t !== D.ov);
+  const panStep = 0.12 / S.zoom;
+  switch (e.key) {
+    case 'j': case 'J': step(1); break;
+    case 'k': case 'K': step(-1); break;
+    case '+': case '=': zoomAt(1.6); break;
+    case '-': case '_': zoomAt(1 / 1.6); break;
+    case '0': fit(); break;
+    case '1': native(); break;
+    case 'o': case 'O': S.right = S.right === 'ink' ? 'overlay' : 'ink'; applyLegends(); schedule(); break;
+    case 'l': case 'L': cycleLeft(); break;
+    case 'Escape': if (S.pin) { S.pin = null; schedule(); } break;
+    case 'ArrowLeft': if (!onStage) return; panBy(-panStep, 0); break;
+    case 'ArrowRight': if (!onStage) return; panBy(panStep, 0); break;
+    case 'ArrowUp': if (!onStage) return; panBy(0, -panStep); break;
+    case 'ArrowDown': if (!onStage) return; panBy(0, panStep); break;
+    default: return;
+  }
+  e.preventDefault();
+});
+
+/* Resizing */
+const ro = new ResizeObserver(() => {
+  const r = dpr();
+  for (const p of panes) {
+    const size = p.stage.clientWidth;
+    if (!size) continue;
+    p.size = size;
+    p.cv.width = Math.round(size * r); p.cv.height = Math.round(size * r);
+  }
+  clampCenter();
+  layoutOverview();
+  schedule();
+});
+panes.forEach((p) => ro.observe(p.stage));
+ro.observe(D.ovWrap);
+
+/* Boot */
+D.badge.textContent = OFFLINE ? 'Offline evidence' : 'Live';
+buildSegments();
+setEmpty(OFFLINE ? 'Loading saved views' : 'Choose a region on the overview and press Render');
+if (OFFLINE) start(DEMO); else loadLive();
+</script>
+</body>
+</html>

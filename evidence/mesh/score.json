@@ -1,0 +1,30 @@
+{
+  "verdict": "PASS",
+  "freeze_sha256": "d55b4e2120527df0837956d176fcbf475c04902ae0acc76222cd0c57778348fc",
+  "reports": {
+    "306.json": "72e9df56f6f58111b00a230c1ec6be475b6265ca8c88f0caecfa180638464b20",
+    "343.json": "ce5f72b27d1e73d5d4802686e90d15395e23d1924abab07b1f084ec062a13ba5"
+  },
+  "speedup": {
+    "306": 9.690846904158624,
+    "343": 4.690799146204139
+  },
+  "gates": {
+    "306": {
+      "probe": true,
+      "counts": true,
+      "exact_slab": true,
+      "exact_map": true,
+      "nontrivial": true,
+      "at_least_2x": true
+    },
+    "343": {
+      "probe": true,
+      "counts": true,
+      "exact_slab": true,
+      "exact_map": true,
+      "nontrivial": true,
+      "at_least_2x": true
+    }
+  }
+}

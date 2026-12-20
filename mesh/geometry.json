@@ -1,0 +1,69 @@
+{
+  "306": {
+    "shape": [
+      245,
+      389
+    ],
+    "changed": 4468,
+    "box_yxyx_exclusive": [
+      114,
+      248,
+      170,
+      389
+    ],
+    "states": [
+      {
+        "xyz_sha256": "8676b8debb515579059f2953bee8a50e51f83d9697162dd9fb67b9167ec7fdf7",
+        "id_sha256": "8e6c8d3b213e9ee187d6c89d67dfaf1f36e5c710dccceb4a866806ace0c9a027",
+        "valid": 95305,
+        "counts": [
+          0,
+          95305
+        ]
+      },
+      {
+        "xyz_sha256": "5602430d3081ae33480c5884b35dca42d6bbc60d6e3c07e72e6c107e3c90c2b5",
+        "id_sha256": "8e6c8d3b213e9ee187d6c89d67dfaf1f36e5c710dccceb4a866806ace0c9a027",
+        "valid": 95305,
+        "counts": [
+          0,
+          95305
+        ]
+      }
+    ]
+  },
+  "343": {
+    "shape": [
+      128,
+      336
+    ],
+    "changed": 2497,
+    "box_yxyx_exclusive": [
+      1,
+      75,
+      97,
+      176
+    ],
+    "states": [
+      {
+        "xyz_sha256": "3576ff3940b4799d6384846e76a23b44e821d5a59a77045e2430463c1399ed3e",
+        "id_sha256": "1e54fb379a5fee24481ace5cd36f10d9b691e2f3b0c20fbe13ace6eaff777daa",
+        "valid": 27497,
+        "counts": [
+          15511,
+          15329,
+          12168
+        ]
+      },
+      {
+        "xyz_sha256": "02c4df1123575b303a4d1183fe5535dfdaa75ab55dcdac1a49d04db3f4aa865b",
+        "id_sha256": "db42a981b311a65bab36bc43615fe4192f11e5882e07497db2e3a39ff6eeb019",
+        "valid": 27598,
+        "counts": [
+          15410,
+          27598
+        ]
+      }
+    ]
+  }
+}

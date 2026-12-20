@@ -1,0 +1,7 @@
+{
+  "check": "focus_transfer",
+  "verdict": "ERROR",
+  "stage": "focus B_move",
+  "type": "Refused",
+  "message": "unplanned, duplicate or repeated CT key request"
+}

@@ -1,0 +1,142 @@
+{
+  "format": "mesh_session/1",
+  "index": 2,
+  "kind": "revision",
+  "label": null,
+  "device": "mps",
+  "checkpoint_sha256": "ea405417450abd8ace1b8ff79ebce3adb646c5e48ab95da46844d77efe984d8a",
+  "previous": {
+    "index": 1,
+    "report_sha256": "08803d91fd1e460a6feaf75185eec29bdfe14bee71987b73d748c9b57375a65b",
+    "image_sha256": "52eba072362a11654c44363ecfa62ff872f46134a3e238d514c7136a54e7696a"
+  },
+  "input": {
+    "files_sha256": {
+      "meta.json": "76dce1781a09108632d15711bc75f43ad963aeddf22b1426954b160638f87e7e",
+      "x.tif": "8f31c8d7bc79ef79a39677274f0f80cbcc4066b5c92b8aa47e8b938b1f9d1fc4",
+      "y.tif": "7d4161972cb7e90a0d6d8203040c2e515ce6fb29c172091b21facace315545fc",
+      "z.tif": "04feacf27806f6653d85bb10b53068f0c37cecea209dc739a3b8b3b5c4363c65"
+    },
+    "decoded_xyz_sha256": "ae1533987e2adc1c1382851e9ed7fed5b42f3206a66ec39b73a864e430bb5579",
+    "grid_hw": [
+      128,
+      336
+    ],
+    "valid_nodes": 27598,
+    "partial_invalid_nodes": 0,
+    "scale_source": "metadata",
+    "median_step_voxels": 19.766123052210006,
+    "bbox_xyz": [
+      [
+        3954.25927734375,
+        3331.63671875,
+        9503.154296875
+      ],
+      [
+        5984.900390625,
+        5263.2216796875,
+        11004.494140625
+      ]
+    ],
+    "frame_meta_sha256": "933eb8e18de601ca50abbc081b65f51ee2e3d3c8567e6a71ee3469cfc496ea3d",
+    "valid_cells": 27089,
+    "same_path_as": [
+      1
+    ],
+    "content_changed_since_last_use": false
+  },
+  "frame": {
+    "common_valid_nodes": 27598,
+    "unchanged_nodes": 27598,
+    "moved_nodes": 0,
+    "median_moved_displacement": 0.0,
+    "max_displacement": 0.0,
+    "nodes_only_before": 0,
+    "nodes_only_after": 0
+  },
+  "cells": {
+    "total": 42545,
+    "rerendered": 0,
+    "valid_before": 27089,
+    "valid_after": 27089,
+    "appeared": 0,
+    "disappeared": 0
+  },
+  "tiles": {
+    "total": 442,
+    "invalidated": 0,
+    "calls": 0,
+    "cache_bytes": 201719808
+  },
+  "pixels": {
+    "output": 17203200,
+    "input_changed": 0,
+    "prediction_changed": 0,
+    "prediction_changed_outside_input": 0
+  },
+  "ct": {
+    "zarray_sha256": "da501230c845ddebe3317941e12a90452f7f14c75f75b1e34ee43c1133c613e4",
+    "shape_zyx": [
+      17998,
+      8595,
+      8595
+    ],
+    "level": "array path",
+    "chunks_required": 973,
+    "chunks_new": 0,
+    "chunks_mapped": 974,
+    "chunk_keys_sha256": "a52c15be28456570b49b839d60650795b3ef4070691add7017d75a5f53284c1c",
+    "new_chunk_keys": [],
+    "mapped_content_sha256": "421eafbffacc4033db43c00782636479994120cd6d3cca2b4b817be833a7b2e6"
+  },
+  "timing": {
+    "prepare_s": 0.027864167001098394,
+    "hash_s": 0.0,
+    "render_s": 0.023894749996543396,
+    "ink_s": 0.12923033300467068,
+    "total_s": 0.15312508300121408,
+    "synchronized": true,
+    "excluded": [
+      "surface decoding, file hashing and stability checks",
+      "layout pre-pass, chunk inventory and mapping (prepare_s)",
+      "CT chunk content hashing (hash_s)",
+      "model load and warm-up",
+      "slab/image SHA-256, TIFF encoding, decode round trip, report writing",
+      "--check full render, blend and tile counts (check_s)"
+    ]
+  },
+  "checksums": {
+    "slab": "1293ae2c6fe92245f4e20dd2137219815059e576fded91cb3108582c27d8e971",
+    "image": "52eba072362a11654c44363ecfa62ff872f46134a3e238d514c7136a54e7696a"
+  },
+  "memory": {
+    "estimated_peak_bytes": 2435448832,
+    "limit_bytes": 12884901888,
+    "physical_bytes": 17179869184,
+    "rss_peak_bytes": 2357379072
+  },
+  "options": {
+    "check": false,
+    "assume_scale_20": false,
+    "hash_ct": true,
+    "max_chunks": 50000
+  },
+  "verified": false,
+  "warnings": [
+    "no rendered input pixel changed"
+  ],
+  "checks": {
+    "map_tif_roundtrip": true
+  },
+  "outputs": {
+    "map.tif": {
+      "sha256": "bf6b37ff5b90565edac11b848f2129de0dea4c01c8a32cce81fa5c6c7ec52568",
+      "decoded_sha256": "52eba072362a11654c44363ecfa62ff872f46134a3e238d514c7136a54e7696a",
+      "shape": [
+        2560,
+        6720
+      ]
+    }
+  },
+  "ok": true
+}

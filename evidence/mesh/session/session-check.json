@@ -1,0 +1,62 @@
+[
+  {
+    "index": 0,
+    "report_sha256": "815616dfc9702db012f4bbe15601efb400483934355aff14cbe07154bffa73b7",
+    "checksums": {
+      "slab": "386a5a19c8b36d779ba53a4455a9a88eb9d716318bcdc457e73ddcc1ad84daf2",
+      "image": "8f255cf827cefd5c2a18320fb01d378d0e45cb90317f3a65d5efcaf34b84d237"
+    },
+    "chunks_added": 699,
+    "tiles": {
+      "total": 442,
+      "invalidated": 442,
+      "calls": 214,
+      "cache_bytes": 126222336
+    },
+    "pixels": {
+      "output": 17203200
+    }
+  },
+  {
+    "index": 1,
+    "report_sha256": "08803d91fd1e460a6feaf75185eec29bdfe14bee71987b73d748c9b57375a65b",
+    "checksums": {
+      "slab": "1293ae2c6fe92245f4e20dd2137219815059e576fded91cb3108582c27d8e971",
+      "image": "52eba072362a11654c44363ecfa62ff872f46134a3e238d514c7136a54e7696a"
+    },
+    "chunks_added": 275,
+    "tiles": {
+      "total": 442,
+      "invalidated": 199,
+      "calls": 199,
+      "cache_bytes": 201719808
+    },
+    "pixels": {
+      "output": 17203200,
+      "input_changed": 5673749,
+      "prediction_changed": 7198119,
+      "prediction_changed_outside_input": 1650561
+    }
+  },
+  {
+    "index": 2,
+    "report_sha256": "716a30a33662cebf8960b748c5588e7115a9b3f457bbcfcc490bfa5bc1307b43",
+    "checksums": {
+      "slab": "1293ae2c6fe92245f4e20dd2137219815059e576fded91cb3108582c27d8e971",
+      "image": "52eba072362a11654c44363ecfa62ff872f46134a3e238d514c7136a54e7696a"
+    },
+    "chunks_added": 0,
+    "tiles": {
+      "total": 442,
+      "invalidated": 0,
+      "calls": 0,
+      "cache_bytes": 201719808
+    },
+    "pixels": {
+      "output": 17203200,
+      "input_changed": 0,
+      "prediction_changed": 0,
+      "prediction_changed_outside_input": 0
+    }
+  }
+]

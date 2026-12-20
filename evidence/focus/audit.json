@@ -1,0 +1,198 @@
+{
+ "frozen_sha256": "0dff4e1b22e8734fca14d0100c1fff7e9a5d8d369309aeed4d7b359f6dc883ec",
+ "gates": {
+  "306": {
+   "ablation_centers_exact": true,
+   "centers_exact": true,
+   "count_checks": true,
+   "ct_receipts": true,
+   "fewer_after_requests": true,
+   "first_view_below_quarter": true,
+   "maps_exact": true,
+   "nonempty_prediction": true,
+   "return_free": true
+  },
+  "343": {
+   "ablation_centers_exact": true,
+   "centers_exact": true,
+   "count_checks": true,
+   "ct_receipts": true,
+   "fewer_after_requests": true,
+   "first_view_below_quarter": true,
+   "maps_exact": true,
+   "nonempty_prediction": true,
+   "return_free": true
+  }
+ },
+ "protocol": "PLAN.md",
+ "subjects": {
+  "306": {
+   "ablation": {
+    "calls": 54,
+    "center_mismatch": 0,
+    "key_reads": 533,
+    "map_ge8": 321980,
+    "map_pixels": 2078734,
+    "max_abs": 97,
+    "tiles": 54,
+    "unique_blocks": 476,
+    "views": 6
+   },
+   "checks": {
+    "baseline": true,
+    "calls": true,
+    "digests": true,
+    "fresh_empty": true,
+    "hits": true,
+    "keys": true,
+    "tiles": true,
+    "window": true
+   },
+   "first": {
+    "blocks": 201,
+    "calls": 25,
+    "site": "top:x=1/6",
+    "tiles": 25
+   },
+   "forecast": {
+    "calls_first_below_25pct": true,
+    "calls_total_below_full": true,
+    "first_keys": 201,
+    "first_tiles": 25,
+    "full_calls": 1000,
+    "keys_first_below_25pct": true,
+    "keys_total_below_full": true,
+    "note": "call gates hold by construction; CT-block gates are the lock.py geometric forecast",
+    "reads": 7,
+    "reads_agreeing": 7,
+    "requested_tiles": 150,
+    "revised_keys": 4045,
+    "unique_keys": 796,
+    "unique_tiles": 120
+   },
+   "full": {
+    "blocks": 4045,
+    "calls": 1000
+   },
+   "mismatch": {
+    "center": 0,
+    "map": 0
+   },
+   "reported": {
+    "centres_on_valid_cells": 6,
+    "changed_box_covered": 2150400,
+    "changed_box_pixels": 3158400,
+    "unique_pixels": 2304000
+   },
+   "requests": 6,
+   "returned": {
+    "calls": 0,
+    "hits": 25,
+    "keys": 0,
+    "tiles": 25
+   },
+   "totals": {
+    "calls": 120,
+    "coverage_pixels": 2304000,
+    "fresh_empty": 0,
+    "hits": 30,
+    "key_reads": 1182,
+    "nonzero": 2457600,
+    "raw_bytes": 1669332992,
+    "tiles": 150,
+    "unique_blocks": 796
+   }
+  },
+  "343": {
+   "ablation": {
+    "calls": 162,
+    "center_mismatch": 0,
+    "key_reads": 1205,
+    "map_ge8": 1344061,
+    "map_pixels": 6466749,
+    "max_abs": 77,
+    "tiles": 162,
+    "unique_blocks": 561,
+    "views": 18
+   },
+   "checks": {
+    "baseline": true,
+    "calls": true,
+    "digests": true,
+    "fresh_empty": true,
+    "hits": true,
+    "keys": true,
+    "tiles": true,
+    "window": true
+   },
+   "first": {
+    "blocks": 175,
+    "calls": 30,
+    "site": "letter:1",
+    "tiles": 30
+   },
+   "forecast": {
+    "calls_first_below_25pct": true,
+    "calls_total_below_full": true,
+    "first_keys": 175,
+    "first_tiles": 30,
+    "full_calls": 342,
+    "keys_first_below_25pct": true,
+    "keys_total_below_full": true,
+    "note": "call gates hold by construction; CT-block gates are the lock.py geometric forecast",
+    "reads": 19,
+    "reads_agreeing": 19,
+    "requested_tiles": 532,
+    "revised_keys": 973,
+    "unique_keys": 759,
+    "unique_tiles": 197
+   },
+   "full": {
+    "blocks": 973,
+    "calls": 342
+   },
+   "mismatch": {
+    "center": 0,
+    "map": 0
+   },
+   "reported": {
+    "centres_on_valid_cells": 18,
+    "changed_box_covered": 2010953,
+    "changed_box_pixels": 3878400,
+    "unique_pixels": 4483715
+   },
+   "requests": 18,
+   "returned": {
+    "calls": 0,
+    "hits": 30,
+    "keys": 0,
+    "tiles": 30
+   },
+   "totals": {
+    "calls": 191,
+    "coverage_pixels": 4483715,
+    "fresh_empty": 6,
+    "hits": 335,
+    "key_reads": 1577,
+    "nonzero": 7372800,
+    "raw_bytes": 1591738368,
+    "tiles": 532,
+    "unique_blocks": 759
+   }
+  }
+ },
+ "trial": {
+  "checks": {
+   "code_unchanged": true,
+   "inputs_unchanged": true
+  },
+  "error": null,
+  "exit_code": 0,
+  "records": {
+   "306": "2f49f9631ecaf6488aca768f1710c16eaeda2b312e62e657f0da88c558478b3a",
+   "343": "bf2bb8f7061033a272be9b34915356fe0c5525d389141b819f5c4901921d40b6"
+  },
+  "verdict": "PASS"
+ },
+ "verdict": "PASS"
+}
