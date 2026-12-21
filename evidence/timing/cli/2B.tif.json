@@ -1,0 +1,47 @@
+{
+  "mode": "metal_stem",
+  "seconds_zarr_to_tiff": 32.57318995799869,
+  "seconds_total": 33.16722945898073,
+  "tiles_total": 442,
+  "tiles_computed": 342,
+  "patches_per_second": 10.499432215296993,
+  "peak_rss_bytes": 1463943168,
+  "tiff_sha256": "bf6b37ff5b90565edac11b848f2129de0dea4c01c8a32cce81fa5c6c7ec52568",
+  "tiff_file_bytes": 17203322,
+  "decoded_sha256": "52eba072362a11654c44363ecfa62ff872f46134a3e238d514c7136a54e7696a",
+  "decoded_bytes": 17203200,
+  "checkpoint_sha256": "ea405417450abd8ace1b8ff79ebce3adb646c5e48ab95da46844d77efe984d8a",
+  "model": {
+    "cls": "DepthNet",
+    "parameters": 34546498
+  },
+  "dimensions": {
+    "volume_zyx": [
+      28,
+      2560,
+      6720
+    ],
+    "slab_z": [
+      6,
+      23
+    ],
+    "output_yx": [
+      2560,
+      6720
+    ],
+    "tile": 384,
+    "stride": 192
+  },
+  "dtype": "float32",
+  "batch": 1,
+  "device": "mps",
+  "versions": {
+    "python": "3.12.9",
+    "torch": "2.15.0",
+    "numpy": "2.5.4",
+    "zarr": "3.4.2",
+    "pillow": "13.0.0",
+    "macos": "27.3",
+    "machine": "arm64"
+  }
+}

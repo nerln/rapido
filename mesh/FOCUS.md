@@ -122,7 +122,7 @@ PYTHONPATH=.. python focus_device.py --device cpu --checkpoint ../reader-v3.pth 
 - `--max-chunks` (default 1024) caps unique blocks per session. Each raw block is 2 MiB.
 - Keep the CT and cache unchanged during a session and use one process per cache folder.
 - macOS or Linux only. Local stores containing symlinks are refused.
-- Predictions are model output, not a reading. Ink accuracy, legibility and speed are untested here. Viewing site 1 does not validate the source submission.
+- Predictions are model output, not a reading. The [timing experiment](TIMING.md) measures computer time on PHerc0343. Ink accuracy and legibility are untested. Viewing site 1 does not validate the source submission.
 
 ## Credit and licence
 

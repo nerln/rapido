@@ -100,4 +100,4 @@ That hash belongs to the local copy fetched once before the freeze and pinned in
 
 ## Scope
 
-These are engineering results on two fixtures on one Mac. We make no claim of priority and no comparison with ink-sdk, Villa, inkrs or any other tool. We did not time Focus. Ink accuracy, legibility and benefit to human reading remain untested. Visiting a site neither validates nor reproduces the submission it came from, and the credited projects have not reviewed these outputs. See [credit and licence](FOCUS.md#credit-and-licence).
+These are engineering results on two fixtures on one Mac. The original 24-window trial measured calls and pixel agreement. A [later timed experiment](TIMING.md) covers the 18 PHerc0343 windows and a separate whole-map comparison with one Villa revision. We make no claim of priority. Ink accuracy, legibility and benefit to human reading remain untested. Visiting a site neither validates nor reproduces the submission it came from, and the credited projects have not reviewed these outputs. See [credit and licence](FOCUS.md#credit-and-licence).

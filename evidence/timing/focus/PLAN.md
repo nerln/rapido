@@ -1,0 +1,12 @@
+# Time to review 18 regions on PHerc0343
+
+Fixed on 21 December 2026 after the earlier untimed work. This measures a known case. No generalization or novelty test. Use exactly the public joined grid from Nieuwlaar, the 18 ordered 640 by 640 locations of the Rapido 343 trial and its extra return to the first location. Use Reader V3 in one direction on MPS. Full image size 6720 by 2560. The published window hashes are an extra verification, never an input to prediction.
+
+A. Whole map, one render and one full blend, followed by slicing the arrays. Only one full run per sequence.
+B. Focus with a fresh 512-tile session for the sequence.
+C. Same Focus interface with capacity zero, preserving exact parent context without reuse.
+D. Each requested region rendered in isolation with global geometry and a local inference grid. This cheaper alternative may change predictions. Report the discrepancy at every window.
+
+One shared warmed-up model, published methods from nerln/rapido 7a795f0ddb8bd1080f544e9463ca3e1260c44036. Four rounds in balanced order ABDC, BCAD, CDBA, DACB. Start every arm with a new LocalCT object and no saved predictions. Inputs available on internal SSD after validation. The OS may cache files. Do not clear system caches. No additional downloads during the trial. Time from decoded geometry and a warmed model to contiguous uint8 ink and central CT arrays in memory. Include reader setup, planning required for computation, local CT reads and verification by LocalCT, surface sampling, inference and blending. Exclude network, model loading, mesh file decoding, preflight hashes, result validation, persistence and user interface. Synchronize MPS before each arm and after every request. Use perf_counter_ns for cumulative endpoints.
+
+Primary comparison is time through all 18 requests, excluding the return. Report median and range, raw timestamps relative to start, ratios of medians and paired ratios. Also report time through the first request and return latency separately, reads and calls. Do not divide full map time by 18 to imply first result latency. Claim faster for this test only if all four paired times are lower and output matches the recomputed full-map windows exactly, both CT and ink. A faster approximate method is reported separately. Any mismatch to prior published hashes must be disclosed. Retain all attempts. No inference about human reading time, cross-device speed or another program. Analysis and figures may be added after measurement.

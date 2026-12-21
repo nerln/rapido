@@ -4,7 +4,7 @@
 
 On an Apple M4, all 24 test windows matched the saved Rapido maps pixel for pixel. The first 640 × 640 view took **25 of 1,000 model calls on PHerc0306B and 30 of 342 on PHerc0343**. After visiting the other sites, returning to the first one took zero extra calls and zero extra CT blocks on each surface.
 
-[Try Focus on public CT](mesh/FOCUS.md) · [Methods and results](mesh/RESULTS.md) · [Saved records](evidence/focus/) · [All 24 views](figures/focus/index.html) · [Download the offline gallery](https://raw.githubusercontent.com/nerln/rapido/main/figures/focus/index.html)
+[Timing and comparisons](mesh/TIMING.md) · [Try Focus on public CT](mesh/FOCUS.md) · [Methods and results](mesh/RESULTS.md) · [Saved records](evidence/focus/) · [All 24 views](figures/focus/index.html) · [Download the offline gallery](https://raw.githubusercontent.com/nerln/rapido/main/figures/focus/index.html)
 
 ![First view on each surface, with CT, a prediction on a fresh grid, Focus and the difference from the full map side by side.](figures/focus/overview.png)
 
@@ -18,6 +18,16 @@ python -I mesh/check_references.py .
 ```
 
 The [full reference maps and centre CT planes](evidence/focus/references/) let you verify each crop without downloading a scan, loading a model or executing the gallery's JavaScript.
+
+## Time to the first prediction
+
+On PHerc0343, **Focus returned the first 640 × 640 view in 3.12 seconds and all 18 views in 20.39 seconds**. Computing the complete Rapido map once and cropping it took 33.15 seconds. The 18 overlapping views took 38.5% less time with Focus and matched every requested prediction and centre CT pixel in all four rounds. These medians start with local CT and a warmed Reader V3 model on one M4.
+
+![Time through the first and all 18 views on PHerc0343](figures/timing/timing.png)
+
+Independent crops were faster at 16.10 seconds for all 18, but changed 87.7% of the requested prediction pixels. With an existing full map, slicing it is faster than Focus. [Inspect the 18 views offline](https://raw.githubusercontent.com/nerln/rapido/main/figures/timing/review.html) or [check the timings and pixels](mesh/TIMING.md) with `python -I mesh/check_timing.py`.
+
+In a **separate full-map comparison** starting from the same prepared Zarr, Rapido took 36.19 and 34.95 seconds. [Villa at the merge of PR 2169](https://github.com/ScrollPrize/villa/pull/2169) took 57.10 and 60.66 seconds. The two programs differed by one gray level at 122 of 17,203,200 pixels. These times include process startup and different TIFF compression. [Full commands and limits](mesh/TIMING.md).
 
 ## Inspect a repair or join
 
@@ -60,11 +70,11 @@ The pixels compared are 409,600 per window, added up over all windows. Windows o
 - A missing CT block stops the request. It is never filled with zeros. Masked scans can omit blocks near their edges.
 - Focus takes one registered chart per process. Compare MPS outputs only on the same device and software.
 - [Synthetic checks](mesh/DEVICE.md) passed on CPU, MPS and CUDA. The separate [real-data CUDA check](mesh/TRANSFER.md) stopped before comparison on the second view. The results above are from MPS.
-- We did not time Focus. Ink accuracy, legibility and benefit to human reading remain untested. Viewing a site does not validate the submission it came from.
+- We timed Focus on PHerc0343 only. Ink accuracy, legibility and benefit to human reading remain untested. Viewing a site does not validate the submission it came from.
 
 ### Prior work and credits
 
-[ink-sdk](https://github.com/LimeGS/ink-sdk#reader-v3-roi-in-parent-surface-coordinates) and [Villa #2169](https://github.com/ScrollPrize/villa/pull/2169) already support related region workflows. Focus combines selective CT reads from a registered mesh, rendering, global-grid prediction and reuse across windows. The independent crop above is an internal comparison. We have no head-to-head measurements for Focus against either project or inkrs.
+[ink-sdk](https://github.com/LimeGS/ink-sdk#reader-v3-roi-in-parent-surface-coordinates) and [Villa #2169](https://github.com/ScrollPrize/villa/pull/2169) already support related region workflows. Focus combines selective CT reads from a registered mesh, rendering, global-grid prediction and reuse across windows. The independent crop above is an internal comparison. The separate whole-map test above does not compare the regional modes of Focus, Villa, ink-sdk or inkrs.
 
 The PHerc0343 joined surface and site boxes come from [Nieuwlaar/pherc343-first-letters](https://github.com/Nieuwlaar/pherc343-first-letters/tree/e8370f1f88a211166056df62ea6fcfffe4a1063e). The PHerc0306B source geometry and right-end repair come from [SirProdigle/pherc0306b-first-letters](https://github.com/SirProdigle/pherc0306b-first-letters/tree/7e40c10c231b8ebe4c9ce6dbc92e4f931bee1ab3). The PHerc0306B surface in the test is our reconstruction from those inputs. Visiting these sites neither validates nor reproduces either submission. The credited projects have not reviewed these outputs. See [credit and licence](mesh/FOCUS.md#credit-and-licence) for the terms of the gallery images.
 

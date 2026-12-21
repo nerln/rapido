@@ -1,0 +1,286 @@
+{
+  "sources": {
+    "villa": "76d788d9b96db0e4f7ce144c1db1f2952006468d",
+    "villa_manifest_sha256": "4a53a3111cc8484937fee6a8bdfc18d00d529091ea8364961a8e55a4010489fc",
+    "rapido": "7a795f0ddb8bd1080f544e9463ca3e1260c44036",
+    "driver_sha256": "56e9a419d6b44b05e3eac27cf58134e742918112d588619df86653b98aa8ee4d",
+    "runtime_sha256": "49eaea9f92fbf713143015adcbd4ff58c0cabb1693457cd4d8ce2f4adb431381",
+    "plan_sha256": "06118548af33e0db67610516ec4ce5598493ff3f436577f1c21d21f0d224e1c3"
+  },
+  "machine": {
+    "chip": "Apple M4",
+    "os": "macOS-27.3-arm64-arm-64bit",
+    "python": "3.12.9",
+    "packages": {
+      "numpy": "2.5.4",
+      "torch": "2.15.0",
+      "pillow": "13.0.0",
+      "zarr": "3.4.2",
+      "tifffile": "2026.12.12",
+      "imagecodecs": "2026.11.11",
+      "timm": "1.0.32"
+    }
+  },
+  "input": {
+    "zyx": [
+      28,
+      2560,
+      6720
+    ],
+    "chunks": [
+      6,
+      256,
+      256
+    ],
+    "dtype": "uint8",
+    "zarr_format": 2,
+    "level": "0",
+    "compressor": null,
+    "zero_planes": [
+      6,
+      5
+    ],
+    "slab_z_half_open": [
+      6,
+      23
+    ],
+    "slab_sha256": "1293ae2c6fe92245f4e20dd2137219815059e576fded91cb3108582c27d8e971",
+    "source": "PHerc0343 joined chart",
+    "ct_blocks": 973,
+    "ct_inventory_sha256": "792eaf959ecdec81bdff77c532c68aa52c4b604d5fd69a18fae00883140f03aa",
+    "central_plane_sha256": "024a50e69cad1929dd637fbcfc8d7ea9e57e93846742241aa941f8b360c3eef1",
+    "renderer_sha256": "3ffa9f2f8fa2deedfd320cba26b1a204bb96c5b0ab2ea0276e6258c5e7e0c1ce"
+  },
+  "reader_v3_sha256": "ea405417450abd8ace1b8ff79ebce3adb646c5e48ab95da46844d77efe984d8a",
+  "primary_decoded_sha256": "52eba072362a11654c44363ecfa62ff872f46134a3e238d514c7136a54e7696a",
+  "order": [
+    "AB",
+    "BA"
+  ],
+  "A": "Villa PR #2169 merge",
+  "B": "Rapido Metal",
+  "common": {
+    "device": "mps",
+    "dtype": "float32",
+    "direction": "forward",
+    "tile": 384,
+    "stride": 192,
+    "batch": 1,
+    "hann_floor": 0.001,
+    "TORCH_FORCE_WEIGHTS_ONLY_LOAD": "1"
+  },
+  "scope": "One fresh CLI process per run including imports, model load, original warm-up if any, Zarr reads, inference, TIFF output and shutdown. Prior CT rendering, input checks and external decoding excluded. OS disk caches retained.",
+  "created_utc": "2026-12-21T13:53:30.395642+00:00",
+  "finished_utc": "2026-12-21T13:56:40.097055+00:00",
+  "runs": [
+    {
+      "tag": "1A",
+      "started_utc": "2026-12-21T13:53:30.447806+00:00",
+      "walltime_ns": 57100438833,
+      "argv": [
+        "python",
+        "-B",
+        "-s",
+        "-P",
+        "-m",
+        "vesuvius.ink_detection.inference.infer",
+        "proof/parent.zarr",
+        "../timing/reader-v3.pth",
+        "proof/1A.tif",
+        "--resolution",
+        "0",
+        "--device",
+        "mps",
+        "--direction",
+        "forward",
+        "--amp-dtype",
+        "default",
+        "--no-compile",
+        "--batch-size",
+        "1",
+        "--layer-start",
+        "6",
+        "--layer-end",
+        "23",
+        "--overlap",
+        "0.5",
+        "--blend-mode",
+        "hann",
+        "--num-workers",
+        "0",
+        "--loader-threads",
+        "4",
+        "--chunk-cache-size",
+        "270"
+      ],
+      "checkpoint_sha256": "ea405417450abd8ace1b8ff79ebce3adb646c5e48ab95da46844d77efe984d8a",
+      "git_revision": "76d788d9b96db0e4f7ce144c1db1f2952006468d",
+      "exit_code": 0,
+      "tiff_compression": "LZW",
+      "decoded_sha256": "f5c3053af5070fb3da54ea4304ee0ba1c85093f72e160afc9f33c874d92df5ec",
+      "tiff_sha256": "e519879c0a223895fc2a3656bc09f1da614f397875c9834778fc250fbbb8a334",
+      "tiff_bytes": 3947331
+    },
+    {
+      "tag": "1B",
+      "started_utc": "2026-12-21T13:54:27.619915+00:00",
+      "walltime_ns": 36189926833,
+      "argv": [
+        "python",
+        "-B",
+        "-s",
+        "-P",
+        "-m",
+        "rapido.infer",
+        "proof/parent.zarr",
+        "../timing/reader-v3.pth",
+        "proof/1B.tif"
+      ],
+      "checkpoint_sha256": "ea405417450abd8ace1b8ff79ebce3adb646c5e48ab95da46844d77efe984d8a",
+      "git_revision": "7a795f0ddb8bd1080f544e9463ca3e1260c44036",
+      "exit_code": 0,
+      "tiff_compression": "none",
+      "decoded_sha256": "52eba072362a11654c44363ecfa62ff872f46134a3e238d514c7136a54e7696a",
+      "tiff_sha256": "bf6b37ff5b90565edac11b848f2129de0dea4c01c8a32cce81fa5c6c7ec52568",
+      "tiff_bytes": 17203322
+    },
+    {
+      "tag": "2B",
+      "started_utc": "2026-12-21T13:55:03.942930+00:00",
+      "walltime_ns": 34949822334,
+      "argv": [
+        "python",
+        "-B",
+        "-s",
+        "-P",
+        "-m",
+        "rapido.infer",
+        "proof/parent.zarr",
+        "../timing/reader-v3.pth",
+        "proof/2B.tif"
+      ],
+      "checkpoint_sha256": "ea405417450abd8ace1b8ff79ebce3adb646c5e48ab95da46844d77efe984d8a",
+      "git_revision": "7a795f0ddb8bd1080f544e9463ca3e1260c44036",
+      "exit_code": 0,
+      "tiff_compression": "none",
+      "decoded_sha256": "52eba072362a11654c44363ecfa62ff872f46134a3e238d514c7136a54e7696a",
+      "tiff_sha256": "bf6b37ff5b90565edac11b848f2129de0dea4c01c8a32cce81fa5c6c7ec52568",
+      "tiff_bytes": 17203322
+    },
+    {
+      "tag": "2A",
+      "started_utc": "2026-12-21T13:55:38.961070+00:00",
+      "walltime_ns": 60660601500,
+      "argv": [
+        "python",
+        "-B",
+        "-s",
+        "-P",
+        "-m",
+        "vesuvius.ink_detection.inference.infer",
+        "proof/parent.zarr",
+        "../timing/reader-v3.pth",
+        "proof/2A.tif",
+        "--resolution",
+        "0",
+        "--device",
+        "mps",
+        "--direction",
+        "forward",
+        "--amp-dtype",
+        "default",
+        "--no-compile",
+        "--batch-size",
+        "1",
+        "--layer-start",
+        "6",
+        "--layer-end",
+        "23",
+        "--overlap",
+        "0.5",
+        "--blend-mode",
+        "hann",
+        "--num-workers",
+        "0",
+        "--loader-threads",
+        "4",
+        "--chunk-cache-size",
+        "270"
+      ],
+      "checkpoint_sha256": "ea405417450abd8ace1b8ff79ebce3adb646c5e48ab95da46844d77efe984d8a",
+      "git_revision": "76d788d9b96db0e4f7ce144c1db1f2952006468d",
+      "exit_code": 0,
+      "tiff_compression": "LZW",
+      "decoded_sha256": "f5c3053af5070fb3da54ea4304ee0ba1c85093f72e160afc9f33c874d92df5ec",
+      "tiff_sha256": "e519879c0a223895fc2a3656bc09f1da614f397875c9834778fc250fbbb8a334",
+      "tiff_bytes": 3947331
+    }
+  ],
+  "pairs": [
+    {
+      "pair": 1,
+      "order": "AB",
+      "A_vs_B": {
+        "pixels": 17203200,
+        "mismatch_count": 122,
+        "max_abs_u8": 1,
+        "mae_u8": 7.091703869047619e-06
+      },
+      "A_vs_primary": {
+        "pixels": 17203200,
+        "mismatch_count": 122,
+        "max_abs_u8": 1,
+        "mae_u8": 7.091703869047619e-06
+      },
+      "B_vs_primary": {
+        "pixels": 17203200,
+        "mismatch_count": 0,
+        "max_abs_u8": 0,
+        "mae_u8": 0.0
+      },
+      "villa_over_rapido": 1.5777992339275089
+    },
+    {
+      "pair": 2,
+      "order": "BA",
+      "A_vs_B": {
+        "pixels": 17203200,
+        "mismatch_count": 122,
+        "max_abs_u8": 1,
+        "mae_u8": 7.091703869047619e-06
+      },
+      "A_vs_primary": {
+        "pixels": 17203200,
+        "mismatch_count": 122,
+        "max_abs_u8": 1,
+        "mae_u8": 7.091703869047619e-06
+      },
+      "B_vs_primary": {
+        "pixels": 17203200,
+        "mismatch_count": 0,
+        "max_abs_u8": 0,
+        "mae_u8": 0.0
+      },
+      "villa_over_rapido": 1.735648350949926,
+      "repeatability": {
+        "A": {
+          "pixels": 17203200,
+          "mismatch_count": 0,
+          "max_abs_u8": 0,
+          "mae_u8": 0.0
+        },
+        "B": {
+          "pixels": 17203200,
+          "mismatch_count": 0,
+          "max_abs_u8": 0,
+          "mae_u8": 0.0
+        }
+      }
+    }
+  ],
+  "total_ns": {
+    "A": 117761040333,
+    "B": 71139749167
+  },
+  "total_villa_over_rapido": 1.6553479835381044
+}
