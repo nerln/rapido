@@ -19,6 +19,23 @@ python -I mesh/check_references.py .
 
 The [full reference maps and centre CT planes](evidence/focus/references/) let you verify each crop without downloading a scan, loading a model or executing the gallery's JavaScript.
 
+## First view from a fresh clone
+
+On an Apple Silicon Mac with Python 3.12 and the Apple command line tools:
+
+```sh
+git clone https://github.com/nerln/rapido && cd rapido
+python3.12 -m venv .venv && . .venv/bin/activate
+python -m pip install -r mesh/requirements.txt
+curl -fsSL --retry 2 'https://huggingface.co/domenicor046/reader-v3/resolve/aee1d64bced4eb35546348f3d276b9e2a0b99c46/reader-v3.pth' -o reader-v3.pth
+cd mesh && sh build_focus.sh && python get_focus_example.py ../../focus-343
+PYTHONPATH=.. python focus_app.py ../../focus-343/concat_w047-w048_R5B2_z9500-11000.tifxyz \
+  https://vesuvius-challenge-open-data.s3.us-east-1.amazonaws.com/PHerc0343/volumes/20250521140437-8.640um-1.2m-116keV-masked-fast-q1-c64-v0.3.2.vcd3d.zarr/0 \
+  --cache ../../focus-cache --checkpoint ../reader-v3.pth --out ../../first --window 4897 549 640 640
+```
+
+We ran these steps on a clean copy. The last command took 40 seconds on an M4 with an empty cache and downloaded 83 MB of CT. `first/0000/ink.tif` is the prediction and `ct.tif` the scan. Both were identical to the ones saved on 18 December.
+
 ## Read the December 2026 scans
 
 The six papyrus blocks scanned in December (PHerc. 525, 608, 1482, 1585, 1592 and 1756) are in the open bucket only as compressed `.vcd3d.zarr` volumes. Focus now reads them straight from the bucket and downloads just the 64³ cubes that a window touches.
