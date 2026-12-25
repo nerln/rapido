@@ -34,7 +34,7 @@ PYTHONPATH=.. python focus_app.py ../../focus-343/concat_w047-w048_R5B2_z9500-11
   --cache ../../focus-cache --checkpoint ../reader-v3.pth --out ../../first --window 4897 549 640 640
 ```
 
-We ran these steps on a clean copy. The last command took 40 seconds on an M4 with an empty cache and downloaded 83 MB of CT. `first/0000/ink.tif` is the prediction and `ct.tif` the scan. Both were identical to the ones saved on 18 December.
+We ran these steps on a clean copy. The last command took 40 to 60 seconds on an M4 with an empty cache and downloaded 83 MB of CT. `first/0000/ink.tif` is the prediction and `ct.tif` the scan. Both were identical to the ones saved on 18 December. To check yours, compare `decoded_sha256` of `ink` and `ct` in `first/0000/receipt.json` with `rows[0].sha.focus` and `rows[0].sha.ct` in [evidence/focus/343.json](evidence/focus/343.json).
 
 ## Read the December 2026 scans
 

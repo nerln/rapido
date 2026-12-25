@@ -71,14 +71,18 @@ CT=https://vesuvius-challenge-open-data.s3.us-east-1.amazonaws.com/PHerc0525/vol
 
 The scan is stored as compressed cubes of 64³ voxels inside shards of 1024³. Focus reads the index at the end of each shard, then only the cubes that the renderer can touch. `--plan` also prints `unique_cubes` and `download_bytes`, their compressed size. Receipts list cubes instead of blocks, each with its SHA-256. The files are decoded with the official `vc-delta3d` package, which `requirements.txt` installs.
 
-**Get a surface.** Forrest has published [sheets for these blocks](https://dl.ash2txt.org/community-uploads/forrest/volcomp/) in the folders called `max-sheets-20261223`. They were traced on an earlier export of the scans, slightly smaller and mirrored, so their coordinates miss the official volumes. `place_sheet.py` moves a sheet of PHerc. 525 or PHerc. 1592 onto the official scan and writes a tifxyz that Focus accepts. Other blocks need `--from` and `--to`, the two shapes in voxels, and we have not checked them.
+**Get a surface.** Forrest has published [sheets for these blocks](https://dl.ash2txt.org/community-uploads/forrest/volcomp/), each in its folder `segments/max-sheets-20261223`. For PHerc. 525 it is [this one](https://dl.ash2txt.org/community-uploads/forrest/volcomp/PHerc0525/segments/max-sheets-20261223/), where `sheets.tsv` gives the size of every sheet. They were traced on an earlier export of the scans, slightly smaller and mirrored, so their coordinates miss the official volumes. `place_sheet.py` moves a sheet of PHerc. 525 or PHerc. 1592 onto the official scan and writes a tifxyz that Focus accepts. Other blocks need `--from` and `--to`, the two shapes in voxels, and we have not checked them.
 
 Read Forrest's notes on the ink maps of these sheets first, for [PHerc. 525](https://dl.ash2txt.org/community-uploads/forrest/volcomp/PHerc0525/representations/predictions/ink/reader-v5-max-sheets-20261224/README.txt) and [PHerc. 1592](https://dl.ash2txt.org/community-uploads/forrest/volcomp/PHerc1592p/representations/predictions/ink/reader-v5-max-sheets-20261224/README.txt). They document the mirror and say what the maps do and do not show. Focus keeps the left and right of the sheet, so by those notes its images must be flipped left to right to see the papyrus as it is.
 
 ```sh
-python place_sheet.py SHEET PLACED
-PYTHONPATH=.. python focus_app.py PLACED "$CT" --cache CACHE --plan --window X Y W H
+SHEET=https://dl.ash2txt.org/community-uploads/forrest/volcomp/PHerc0525/segments/max-sheets-20261223/s067
+mkdir s067 && for f in meta.json x.tif y.tif z.tif; do curl -fsS "$SHEET/$f" -o "s067/$f"; done
+python place_sheet.py s067 s067-placed
+PYTHONPATH=.. python focus_app.py s067-placed "$CT" --cache CACHE --checkpoint ../reader-v3.pth --out s067-view --window 280 980 640 640
 ```
+
+`place_sheet.py` prints the size of the placed surface in pixels, height first. `--window` takes X, Y, width and height. With `--plan` instead of `--checkpoint` and `--out`, the last command only says what it would download: 489 cubes, 48 MB for this window.
 
 **Check the reader against the published windows.** PHerc0343 is in the bucket in both formats. `check_vcd3d.py` repeats the 19 windows of the trial on the compressed copy and compares the centre CT planes and the predictions with the hashes saved on 18 December.
 
