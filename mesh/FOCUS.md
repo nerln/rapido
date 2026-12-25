@@ -61,6 +61,29 @@ PYTHONPATH=.. python focus_app.py "$S" "$CT" --cache "$W/s3-cache" --checkpoint 
 
 Each window prints one JSON line. The repeat is expected to reuse every tile and report `calls` 0 and `chunks` 0. Each block is checked against its S3 ETag and cached with a receipt, so later runs can reuse the cache. `--out` must always be a new folder.
 
+## Read the December 2026 scans
+
+On 22 and 23 December 2026 the challenge published scans of six papyrus blocks, PHerc. 525, 608, 1482, 1585, 1592 and 1756. The open bucket holds them only as `.vcd3d.zarr`, a compressed zarr v3 format. Give Focus the level-0 address of one of them and use it as before.
+
+```sh
+CT=https://vesuvius-challenge-open-data.s3.us-east-1.amazonaws.com/PHerc0525/volumes/20261223084929-8.139um-1.6m-99keV-masked-fast-q1-c64-v0.3.2.vcd3d.zarr/0
+```
+
+The scan is stored as compressed cubes of 64³ voxels inside shards of 1024³. Focus reads the index at the end of each shard, then only the cubes that the renderer can touch. `--plan` also prints `unique_cubes` and `download_bytes`, their compressed size. Receipts list cubes instead of blocks, each with its SHA-256. The files are decoded with the official `vc-delta3d` package, which `requirements.txt` installs.
+
+**Get a surface.** Forrest has published [sheets for these blocks](https://dl.ash2txt.org/community-uploads/forrest/volcomp/) in the folders called `max-sheets-20261223`. They were traced on an earlier export of the scans, slightly smaller and mirrored, so their coordinates miss the official volumes. `place_sheet.py` moves a sheet of PHerc. 525 or PHerc. 1592 onto the official scan and writes a tifxyz that Focus accepts. Other blocks need `--from` and `--to`, the two shapes in voxels, and we have not checked them.
+
+```sh
+python place_sheet.py SHEET PLACED
+PYTHONPATH=.. python focus_app.py PLACED "$CT" --cache CACHE --plan --window X Y W H
+```
+
+**Check the reader against the published windows.** PHerc0343 is in the bucket in both formats. `check_vcd3d.py` repeats the 19 windows of the trial on the compressed copy and compares the centre CT planes and the predictions with the hashes saved on 18 December.
+
+```sh
+PYTHONPATH=.. python check_vcd3d.py "$S" --cache "$W/vcd3d-cache" --checkpoint ../reader-v3.pth
+```
+
 ## Run offline on a saved raw CT
 
 If you already fetched the [replay inputs](REPLAY.md), `ct/343` is a sparse local copy of the PHerc0343 scan. No network is used.
@@ -87,7 +110,7 @@ Leave out `--window`.
 PYTHONPATH=.. python focus_app.py "$S" "$CT" --cache "$W/s3-cache" --checkpoint ../reader-v3.pth --out "$W/browser-run"
 ```
 
-Open the printed `http://127.0.0.1:…` address, which contains a random token. Click the overview or enter x, y and a square size from 384 to 1024, then press Render. Each view is saved like a CLI window and is computed the same way. The side panel shows the CT blocks fetched for each view and the unique blocks read so far. Reloading the page clears the view list but keeps the files. Stop with Ctrl-C.
+Open the printed `http://127.0.0.1:…` address, which contains a random token. Click the overview or enter x, y and a square size from 384 to 1024, then press Render. Each view is saved like a CLI window and is computed the same way. The side panel shows the CT blocks fetched for each view and the unique blocks read so far. On a `.vcd3d.zarr` scan both numbers count 64³ cubes. Reloading the page clears the view list but keeps the files. Stop with Ctrl-C.
 
 ## Read the outputs
 
@@ -116,10 +139,10 @@ PYTHONPATH=.. python focus_device.py --device cpu --checkpoint ../reader-v3.pth 
 ## Constraints
 
 - One registered tifxyz chart per process, 20 pixels per mesh cell, windows up to 1536 pixels per side.
-- The CT must be a zarr v2 level-0 uint8 array with 128³ chunks and `/` separators, raw or Blosc zstd byte-shuffle. Remote URLs must point to the official Vesuvius Challenge bucket.
-- Masked scans may omit blocks, so windows near the mask edge can fail.
+- The CT must be a zarr v2 level-0 uint8 array with 128³ chunks and `/` separators, raw or Blosc zstd byte-shuffle, or a remote `.vcd3d.zarr` level 0 with 1024³ shards of 64³ cubes at quant 1. Remote URLs must point to the official Vesuvius Challenge bucket. Local `.vcd3d.zarr` folders are not read.
+- Masked scans may omit blocks, so windows near the mask edge can fail. In a `.vcd3d.zarr` scan a cube that the index marks as empty is 0, as the format defines. A missing shard stops the request.
 - Nothing checks that the mesh was built on this scan or resolution.
-- `--max-chunks` (default 1024) caps unique blocks per session. Each raw block is 2 MiB.
+- `--max-chunks` (default 1024) caps unique blocks per session. Each raw block is 2 MiB. On a `.vcd3d.zarr` scan the cap counts eight cubes as one block.
 - Keep the CT and cache unchanged during a session and use one process per cache folder.
 - macOS or Linux only. Local stores containing symlinks are refused.
 - Predictions are model output, not a reading. The [timing experiment](TIMING.md) measures computer time on PHerc0343. Ink accuracy and legibility are untested. Viewing site 1 does not validate the source submission.
@@ -130,6 +153,7 @@ PYTHONPATH=.. python focus_device.py --device cpu --checkpoint ../reader-v3.pth 
 - The PHerc0343 surface and site boxes come from [Nieuwlaar/pherc343-first-letters](https://github.com/Nieuwlaar/pherc343-first-letters/tree/e8370f1f88a211166056df62ea6fcfffe4a1063e) ([licence](https://github.com/Nieuwlaar/pherc343-first-letters#licence)).
 - The PHerc0306B source geometry and right-end repair used by the trial and gallery come from [SirProdigle/pherc0306b-first-letters](https://github.com/SirProdigle/pherc0306b-first-letters/tree/7e40c10c231b8ebe4c9ce6dbc92e4f931bee1ab3) ([licence, credits and citation](https://github.com/SirProdigle/pherc0306b-first-letters#licence-credits-and-citation)). The PHerc0306B surface itself is our reconstruction from those inputs.
 - The model is [Reader V3](https://huggingface.co/domenicor046/reader-v3).
+- The `.vcd3d.zarr` scans are decoded with [vc-delta3d](https://pypi.org/project/vc-delta3d/). Sheets of the December blocks are by Forrest, at [dl.ash2txt.org](https://dl.ash2txt.org/community-uploads/forrest/volcomp/).
 
 The two licences below cover separate things.
 

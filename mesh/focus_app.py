@@ -58,6 +58,9 @@ def plain_plan(plan):
     """Plan fields as plain JSON types (INTERFACE does not promise Python ints or str)."""
     out = dict(tiles=[[int(n) for n in t] for t in plan["tiles"]], keys=[str(k) for k in plan["keys"]],
                needed=[str(k) for k in plan["needed"]])
+    for name in ("cubes", "needed_cubes"):          # only for a scan that is read in finer cubes
+        if name in plan:
+            out[name] = [str(k) for k in plan[name]]
     if "missing" in plan:
         out["missing"] = [[int(n) for n in t] for t in plan["missing"]]
     return out
@@ -94,14 +97,18 @@ class Workspace:
         box = check_box(coords, self.w, self.h, live)
         plan = plain_plan(self.session.plan(*box))
         prior = self.source.report()["content"]
-        if len(set(prior).union(plan["needed"])) > self.max_chunks:
+        cubes = getattr(self.source, "cube", None)      # a .vcd3d.zarr scan is counted in cubes of 64, eight to a block
+        wanted, needed = (plan["cubes"], plan["needed_cubes"]) if cubes else (plan["keys"], plan["needed"])
+        if len(set(prior).union(needed)) > self.max_chunks * (8 if cubes else 1):
             raise ValueError("CT block budget exceeded. Reduce the region or start a fresh workspace.")
         ink, center, raw_stats = self.session.read(*box)
         source = self.source.report()
         content = source["content"]
         stats = dict(tiles=int(raw_stats["tiles"]), calls=int(raw_stats["calls"]),
                      hits=int(raw_stats["hits"]), empty=int(raw_stats["empty"]),
-                     keys=[str(k) for k in raw_stats["keys"]])
+                     keys=[str(k) for k in raw_stats["cubes" if cubes else "keys"]])
+        if cubes:       # a cube that the scan marks as empty has nothing to hash
+            stats["keys"] = [k for k in stats["keys"] if k in content]
         files, images = {}, {}
         for name, a in (("ink", ink), ("ct", center)):
             files[name + ".tif"], images[name] = tiff_bytes(a)
@@ -110,12 +117,12 @@ class Workspace:
                     hits=stats["hits"], tiles=stats["tiles"], chunks=len(stats["keys"]),
                     totalChunks=int(source["chunks"]))
         record = dict(
-            index=index, view=view, stats=stats, plan=dict(tiles=plan["tiles"], keys=plan["keys"]),
+            index=index, view=view, stats=stats, plan=dict(tiles=plan["tiles"], keys=wanted),
             tiff_sha256={n: v["sha256"] for n, v in images.items()},
             decoded={n: {k: v[k] for k in ("decoded_sha256", "shape", "dtype")} for n, v in images.items()},
             ct_sha256={k: content[k] for k in stats["keys"]},          # fetched by this read
-            window_ct_sha256={k: content[k] for k in plan["keys"] if k in content},
-            window_ct_not_loaded=[k for k in plan["keys"] if k not in content],
+            window_ct_sha256={k: content[k] for k in wanted if k in content},
+            window_ct_not_loaded=[k for k in wanted if k not in content],
             metadata_sha256=source["metadata_sha256"],
             cumulative_network_bytes=int(source["network_bytes"]),
             previous_sha256=self.previous)
@@ -211,7 +218,7 @@ def server(workspace):
     return httpd, origin + prefix
 
 
-CODE = ["focus_app.py", "focus.py", "focus_ct.py", "layout.py", "mesh_session.py", "mesh_pair.py",
+CODE = ["focus_app.py", "focus.py", "focus_ct.py", "focus_vcd3d.py", "layout.py", "mesh_session.py", "mesh_pair.py",
         "mesh_render.py", "mesh_render.cpp", "mesh_render.dylib", "build_focus.sh", "compile.sh"]
 CUBLAS_DETERMINISTIC = (":4096:8", ":16:8")
 
@@ -231,7 +238,7 @@ def nested(a, b):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("surface", type=Path, help="tifxyz, scale [0.05, 0.05]")
-    parser.add_argument("ct", help="Local level zero, or official S3 HTTPS URL ending in .zarr/0")
+    parser.add_argument("ct", help="Local level zero, or official S3 HTTPS URL ending in .zarr/0 or .vcd3d.zarr/0")
     parser.add_argument("--cache", type=Path, help="Persistent CT block directory for public S3")
     parser.add_argument("--max-chunks", type=int, default=1024, help="Cumulative unique block budget")
     parser.add_argument("--device", choices=["mps", "cpu", "cuda"], default="mps")
@@ -287,14 +294,21 @@ def main():
             check_box(v, w, h)
         except ValueError as exc:
             parser.error(f"--window {list(v.values())}: {exc}")
-    source = PublicCT(args.ct, args.cache) if remote else LocalCT(Path(args.ct))
+    if remote and ".vcd3d.zarr/" in args.ct:
+        from focus_vcd3d import PublicVcd3d
+        source = PublicVcd3d(args.ct, args.cache)
+    else:
+        source = PublicCT(args.ct, args.cache) if remote else LocalCT(Path(args.ct))
     if args.plan:
         session = Focus(surf.mesh, source.shape, source, lambda _: None)
         plans = [plain_plan(session.plan(**v)) for v in boxes]
         blocks = len({k for p in plans for k in p["keys"]})
+        size, fits = {}, blocks <= args.max_chunks
+        if hasattr(source, "weigh"):
+            cubes = {k for p in plans for k in p["cubes"]}
+            size, fits = dict(unique_cubes=len(cubes), download_bytes=source.weigh(cubes)), len(cubes) <= 8*args.max_chunks
         print(json.dumps(dict(width=w, height=h, windows=boxes, unique_blocks=blocks,
-                              raw_bytes=blocks*128**3, fits_budget=blocks <= args.max_chunks,
-                              plans=plans), indent=2))
+                              raw_bytes=blocks*128**3, **size, fits_budget=fits, plans=plans), indent=2))
         return
     accelerator = None
     if args.device == "cuda":

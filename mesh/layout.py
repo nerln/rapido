@@ -36,16 +36,17 @@ def affected(old,new):
     if a.shape!=c.shape: raise ValueError('mesh dimensions differ')
     return (u!=v) | ((v&u) & (np.any(a!=c,axis=(2,3))|np.any(b!=d,axis=(2,3))))
 
-def chunk_keys(surfaces, shape):
-    """All trilinear neighbours at signed offsets -7.5..8.5 lie within this box."""
+def chunk_keys(surfaces, shape, size=128):
+    """All trilinear neighbours at signed offsets -7.5..8.5 lie within this box.
+    size is the side of the blocks to list: 128, or 64 for the cubes of a .vcd3d.zarr scan."""
     keys=set()
     for c,nc,ok in surfaces:
         cells=c[ok]
         if (cells.min(axis=1)-9 < 0).any() or (cells.max(axis=1)+10 >= np.array(shape)[::-1]).any():
             raise ValueError("Trilinear support outside scan")
-        lo=np.floor((cells.min(axis=1)-9)/128).astype(int)
-        hi=np.floor((cells.max(axis=1)+10)/128).astype(int)
-        if (lo<0).any() or (hi*128>=np.array(shape)[::-1]).any(): raise ValueError("outside scan")
+        lo=np.floor((cells.min(axis=1)-9)/size).astype(int)
+        hi=np.floor((cells.max(axis=1)+10)/size).astype(int)
+        if (lo<0).any() or (hi*size>=np.array(shape)[::-1]).any(): raise ValueError("outside scan")
         for a,b in np.unique(np.column_stack((lo,hi)),axis=0).reshape(-1,2,3):
             keys.update(itertools.product(*(range(u,v+1) for u,v in zip(a[::-1],b[::-1]))))
     return ['/'.join(map(str,k)) for k in sorted(keys)]

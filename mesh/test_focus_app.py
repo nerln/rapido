@@ -40,6 +40,50 @@ class Stub:
         return data, 255-data, stats
 
 
+class CubeStub(Stub):
+    """A compressed scan: one block, two cubes under the window, the second one empty in the scan's index."""
+    cube = 64
+
+    def plan(self, *args):
+        plan = super().plan()
+        both = [np.str_("0/0/0"), np.str_("0/0/1")]
+        return dict(plan, cubes=both, needed_cubes=both if plan["needed"] else [])
+
+    def read(self, x, y, w, h):
+        cubes = self.plan()["needed_cubes"]
+        ink, center, stats = super().read(x, y, w, h)
+        return ink, center, dict(stats, cubes=cubes)
+
+
+class CubeTest(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.root = Path(self.tmp.name)
+        self.reader = CubeStub()
+        self.ws = Workspace(self.reader, self.reader, np.ones((24,32),"u1"), "Fixture", self.root, 1)
+        self.view = dict(x=91, y=81, w=384, h=384)
+
+    def test_receipt_lists_cubes(self):
+        first, again = self.ws.render(self.view), self.ws.render(self.view)
+        self.assertEqual((first["chunks"],first["totalChunks"],again["chunks"]),(1,1,0))
+        r = json.loads((self.root/"0000"/"receipt.json").read_bytes())
+        self.assertEqual(r["plan"]["keys"],["0/0/0","0/0/1"])
+        self.assertEqual(r["ct_sha256"],{"0/0/0":"a"*64})
+        self.assertEqual(r["window_ct_not_loaded"],["0/0/1"])       # empty in the scan, so there is nothing to hash
+
+    def test_a_block_of_budget_is_eight_cubes(self):
+        self.ws.max_chunks = 0
+        with self.assertRaisesRegex(ValueError,"budget"):
+            self.ws.render(self.view)
+        self.ws.max_chunks = 1
+        self.reader.plan = lambda *a: dict(tiles=[[0,0]], keys=["0/0/0","0/0/1"], needed=["0/0/0","0/0/1"], missing=[[0,0]],
+                                           cubes=[f"0/0/{n}" for n in range(9)], needed_cubes=[f"0/0/{n}" for n in range(9)])
+        with self.assertRaisesRegex(ValueError,"budget"):
+            self.ws.render(self.view)
+        self.assertEqual(self.reader.seen,{})
+
+
 class AppTest(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()

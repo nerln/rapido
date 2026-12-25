@@ -1,0 +1,208 @@
+{
+ "url": "https://vesuvius-challenge-open-data.s3.us-east-1.amazonaws.com/PHerc0343/volumes/20250521140437-8.640um-1.2m-116keV-masked-fast-q1-c64-v0.3.2.vcd3d.zarr/0",
+ "reference": "evidence/focus/343.json",
+ "device": "mps",
+ "torch": "2.15.0",
+ "zarr_json_sha256": "e0192e0330409f9f52db18a26dfc488c6058f6ee2f6864807386dfdfd4db31db",
+ "total": {
+  "windows": 19,
+  "ct_equal": 19,
+  "ink_equal": 19,
+  "blocks_128": 759,
+  "raw_block_bytes": 1591738368,
+  "cubes_64": 3597,
+  "compressed_cube_bytes": 383136565
+ },
+ "rows": [
+  {
+   "i": 0,
+   "x": 4897,
+   "y": 549,
+   "w": 640,
+   "h": 640,
+   "ct_equal": true,
+   "ink_equal": true,
+   "calls": 30
+  },
+  {
+   "i": 1,
+   "x": 4549,
+   "y": 578,
+   "w": 640,
+   "h": 640,
+   "ct_equal": true,
+   "ink_equal": true,
+   "calls": 10
+  },
+  {
+   "i": 2,
+   "x": 4373,
+   "y": 644,
+   "w": 640,
+   "h": 640,
+   "ct_equal": true,
+   "ink_equal": true,
+   "calls": 5
+  },
+  {
+   "i": 3,
+   "x": 4018,
+   "y": 665,
+   "w": 640,
+   "h": 640,
+   "ct_equal": true,
+   "ink_equal": true,
+   "calls": 10
+  },
+  {
+   "i": 4,
+   "x": 3404,
+   "y": 698,
+   "w": 640,
+   "h": 640,
+   "ct_equal": true,
+   "ink_equal": true,
+   "calls": 15
+  },
+  {
+   "i": 5,
+   "x": 2803,
+   "y": 776,
+   "w": 640,
+   "h": 640,
+   "ct_equal": true,
+   "ink_equal": true,
+   "calls": 17
+  },
+  {
+   "i": 6,
+   "x": 2445,
+   "y": 825,
+   "w": 640,
+   "h": 640,
+   "ct_equal": true,
+   "ink_equal": true,
+   "calls": 10
+  },
+  {
+   "i": 7,
+   "x": 1927,
+   "y": 960,
+   "w": 640,
+   "h": 640,
+   "ct_equal": true,
+   "ink_equal": true,
+   "calls": 13
+  },
+  {
+   "i": 8,
+   "x": 1492,
+   "y": 976,
+   "w": 640,
+   "h": 640,
+   "ct_equal": true,
+   "ink_equal": true,
+   "calls": 15
+  },
+  {
+   "i": 9,
+   "x": 1180,
+   "y": 1015,
+   "w": 640,
+   "h": 640,
+   "ct_equal": true,
+   "ink_equal": true,
+   "calls": 5
+  },
+  {
+   "i": 10,
+   "x": 945,
+   "y": 1064,
+   "w": 640,
+   "h": 640,
+   "ct_equal": true,
+   "ink_equal": true,
+   "calls": 10
+  },
+  {
+   "i": 11,
+   "x": 771,
+   "y": 975,
+   "w": 640,
+   "h": 640,
+   "ct_equal": true,
+   "ink_equal": true,
+   "calls": 0
+  },
+  {
+   "i": 12,
+   "x": 516,
+   "y": 1062,
+   "w": 640,
+   "h": 640,
+   "ct_equal": true,
+   "ink_equal": true,
+   "calls": 10
+  },
+  {
+   "i": 13,
+   "x": 2626,
+   "y": 1456,
+   "w": 640,
+   "h": 640,
+   "ct_equal": true,
+   "ink_equal": true,
+   "calls": 15
+  },
+  {
+   "i": 14,
+   "x": 2276,
+   "y": 1546,
+   "w": 640,
+   "h": 640,
+   "ct_equal": true,
+   "ink_equal": true,
+   "calls": 11
+  },
+  {
+   "i": 15,
+   "x": 1916,
+   "y": 1545,
+   "w": 640,
+   "h": 640,
+   "ct_equal": true,
+   "ink_equal": true,
+   "calls": 8
+  },
+  {
+   "i": 16,
+   "x": 1637,
+   "y": 1566,
+   "w": 640,
+   "h": 640,
+   "ct_equal": true,
+   "ink_equal": true,
+   "calls": 4
+  },
+  {
+   "i": 17,
+   "x": 1413,
+   "y": 1489,
+   "w": 640,
+   "h": 640,
+   "ct_equal": true,
+   "ink_equal": true,
+   "calls": 3
+  },
+  {
+   "i": 18,
+   "x": 4897,
+   "y": 549,
+   "w": 640,
+   "h": 640,
+   "ct_equal": true,
+   "ink_equal": true,
+   "calls": 0
+  }
+ ]
+}

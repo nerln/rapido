@@ -19,6 +19,21 @@ python -I mesh/check_references.py .
 
 The [full reference maps and centre CT planes](evidence/focus/references/) let you verify each crop without downloading a scan, loading a model or executing the gallery's JavaScript.
 
+## Read the December 2026 scans
+
+The six papyrus blocks scanned in December (PHerc. 525, 608, 1482, 1585, 1592 and 1756) are in the open bucket only as compressed `.vcd3d.zarr` volumes. Focus now reads them straight from the bucket and downloads just the 64³ cubes that a window touches.
+
+PHerc0343 is published in both formats, so we repeated its 19 saved requests on the compressed copy. **All 19 predictions and all 19 centre CT planes were identical to the ones saved on 18 December** ([record](evidence/focus/vcd3d-343.json)).
+
+| PHerc0343 · CT needed | Uncompressed scan | Compressed copy |
+|---|---:|---:|
+| First 640 × 640 window | 367 MB | 83 MB |
+| All 18 sites | 1,592 MB | 383 MB |
+
+The published [sheets of PHerc. 525 and PHerc. 1592](https://dl.ash2txt.org/community-uploads/forrest/volcomp/) were traced by Forrest on an earlier, mirrored export. `place_sheet.py` moves them onto the official scans. [How to read a December scan and repeat this check](mesh/FOCUS.md#read-the-december-2026-scans).
+
+[InkTab](https://github.com/pifulicaa/inktab) already reads ink from compressed scans in a browser tab, on whole meshes. Focus is for the case where you want a few exact windows of a larger surface.
+
 ## Time to the first prediction
 
 On PHerc0343, **Focus returned the first 640 × 640 view in 3.12 seconds and all 18 views in 20.39 seconds**. Computing the complete Rapido map once and cropping it took 33.15 seconds. The 18 overlapping views took 38.5% less time with Focus and matched every requested prediction and centre CT pixel in all four rounds. These medians start with local CT and a warmed Reader V3 model on one M4.
@@ -74,7 +89,7 @@ The pixels compared are 409,600 per window, added up over all windows. Windows o
 
 ### Prior work and credits
 
-[ink-sdk](https://github.com/LimeGS/ink-sdk#reader-v3-roi-in-parent-surface-coordinates) and [Villa #2169](https://github.com/ScrollPrize/villa/pull/2169) already support related region workflows. Focus combines selective CT reads from a registered mesh, rendering, global-grid prediction and reuse across windows. The independent crop above is an internal comparison. The separate whole-map test above does not compare the regional modes of Focus, Villa, ink-sdk or inkrs.
+[ink-sdk](https://github.com/LimeGS/ink-sdk#reader-v3-roi-in-parent-surface-coordinates) and [Villa #2169](https://github.com/ScrollPrize/villa/pull/2169) already support related region workflows. [InkTab](https://github.com/pifulicaa/inktab) reads whole meshes from compressed scans in the browser. Focus combines selective CT reads from a registered mesh, rendering, global-grid prediction and reuse across windows. The independent crop above is an internal comparison. The separate whole-map test above does not compare the regional modes of Focus, Villa, ink-sdk or inkrs.
 
 The PHerc0343 joined surface and site boxes come from [Nieuwlaar/pherc343-first-letters](https://github.com/Nieuwlaar/pherc343-first-letters/tree/e8370f1f88a211166056df62ea6fcfffe4a1063e). The PHerc0306B source geometry and right-end repair come from [SirProdigle/pherc0306b-first-letters](https://github.com/SirProdigle/pherc0306b-first-letters/tree/7e40c10c231b8ebe4c9ce6dbc92e4f931bee1ab3). The PHerc0306B surface in the test is our reconstruction from those inputs. Visiting these sites neither validates nor reproduces either submission. The credited projects have not reviewed these outputs. See [credit and licence](mesh/FOCUS.md#credit-and-licence) for the terms of the gallery images.
 

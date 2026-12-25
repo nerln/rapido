@@ -71,6 +71,7 @@ class Focus:
         self._xyz, self._ids = _frozen(xyz.copy()), _frozen(ids.copy())
         self._shape = Volume(shape, []).shape       # validates the CT shape
         self._fetch, self._forward = fetch, forward
+        self._cube = getattr(fetch, "cube", None)   # finer blocks this provider can read on their own
         self._device, self._capacity = _device(device), int(cache_tiles)
         self.height, self.width = PIXELS * ids.shape[0], PIXELS * ids.shape[1]
         self._weight = infer.hann_weight()
@@ -80,9 +81,12 @@ class Focus:
         """Tiles in blend order, CT keys for a cold window, keys for the uncached tiles. No side effects."""
         _, tiles = self._tiles(x, y, w, h)
         missing = [t for t in tiles if t not in self._cache]
-        return dict(tiles=[list(t) for t in tiles], keys=self._support(tiles)[3],
-                    needed=self._support(missing)[3] if missing else [],
+        support, rest = self._support(tiles), self._support(missing) if missing else None
+        plan = dict(tiles=[list(t) for t in tiles], keys=support[3], needed=rest[3] if rest else [],
                     missing=[list(t) for t in missing])
+        if self._cube:
+            plan.update(cubes=support[4], needed_cubes=rest[4] if rest else [])
+        return plan
 
     @torch.inference_mode()
     def read(self, x, y, w, h):
@@ -91,14 +95,15 @@ class Focus:
         stats: tiles, calls (forward calls), hits (cached tiles), empty (all-zero tiles, cached or fresh),
         keys (fetched CT keys) and fresh_empty_origins, the [global_y, global_x] origins of the tiles
         found empty by this read, in blend order (cached empty hits excluded), so that
-        tiles == calls + hits + len(fresh_empty_origins).
+        tiles == calls + hits + len(fresh_empty_origins). A provider with a `cube` attribute also gets
+        cubes, the finer blocks that were asked of it.
         """
         window, tiles = self._tiles(x, y, w, h)
         entries = {t: self._cache[t] for t in tiles if t in self._cache}
         missing = [t for t in tiles if t not in entries]
-        keys, calls, fresh_empty = [], 0, []
+        keys, cubes, calls, fresh_empty = [], [], 0, []
         if missing:
-            fresh, keys, calls = self._compute(missing)
+            fresh, keys, cubes, calls = self._compute(missing)
             entries.update(fresh)
             fresh_empty = [[int(ty), int(tx)] for ty, tx in missing if fresh[ty, tx] is None]
         ink, center = self._compose(window, tiles, entries)
@@ -110,6 +115,8 @@ class Focus:
         stats = dict(tiles=len(tiles), calls=calls, hits=len(tiles) - len(missing),
                      empty=sum(entries[t] is None for t in tiles), keys=keys,
                      fresh_empty_origins=fresh_empty)
+        if self._cube:
+            stats["cubes"] = cubes
         return ink, center, stats
 
     def _tiles(self, x, y, w, h):
@@ -138,12 +145,15 @@ class Focus:
         for (r0, r1), (c0, c1) in spans:
             selected[r0 - lo[0]:r1 - lo[0], c0 - lo[1]:c1 - lo[1]] = True
         cells = selected & geo[2]
-        keys = sorted(chunk_keys([(geo[0], geo[1], cells)], self._shape)) if cells.any() else []
-        return geo, selected, (PIXELS * lo[0], PIXELS * lo[1]), keys
+        surface = [(geo[0], geo[1], cells)]
+        keys = sorted(chunk_keys(surface, self._shape)) if cells.any() else []
+        fine = chunk_keys(surface, self._shape, self._cube) if self._cube and cells.any() else []
+        return geo, selected, (PIXELS * lo[0], PIXELS * lo[1]), keys, fine
 
     def _compute(self, tiles):
-        geo, selected, (py, px), keys = self._support(tiles)
-        chunks = self._chunks(keys, self._fetch(list(keys)) if keys else {})
+        geo, selected, (py, px), keys, fine = self._support(tiles)
+        data = {} if not keys else self._fetch(list(keys), fine) if self._cube else self._fetch(list(keys))
+        chunks = self._chunks(keys, data)
         slab = np.zeros((PLANES, *(PIXELS * (k + 1) for k in selected.shape)), np.uint8)
         Volume(self._shape, chunks)._render(geo, selected, slab)
         fresh, calls = {}, 0
@@ -155,7 +165,7 @@ class Focus:
                 continue
             fresh[ty, tx] = (self._predict(tile), _frozen(slab[MID, y:y + TILE, x:x + TILE].copy()))
             calls += 1
-        return fresh, keys, calls
+        return fresh, keys, fine, calls
 
     @staticmethod
     def _chunks(keys, data):
