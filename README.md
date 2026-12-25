@@ -47,7 +47,7 @@ PHerc0343 is published in both formats, so we repeated its 19 saved requests on 
 | First 640 × 640 window | 367 MB | 83 MB |
 | All 18 sites | 1,592 MB | 383 MB |
 
-The published [sheets of PHerc. 525 and PHerc. 1592](https://dl.ash2txt.org/community-uploads/forrest/volcomp/) were traced by Forrest on an earlier, mirrored export. `place_sheet.py` moves them onto the official scans. [How to read a December scan and repeat this check](mesh/FOCUS.md#read-the-december-2026-scans).
+The published [sheets of PHerc. 525 and PHerc. 1592](https://dl.ash2txt.org/community-uploads/forrest/volcomp/) were traced by Forrest on an earlier export, which [Forrest's notes](https://dl.ash2txt.org/community-uploads/forrest/volcomp/PHerc0525/representations/predictions/ink/reader-v5-max-sheets-20261224/README.txt) show to be mirrored. `place_sheet.py` moves them onto the official scans. [How to read a December scan and repeat this check](mesh/FOCUS.md#read-the-december-2026-scans).
 
 [InkTab](https://github.com/pifulicaa/inktab) already reads ink from compressed scans in a browser tab, on whole meshes. Focus is for the case where you want a few exact windows of a larger surface.
 

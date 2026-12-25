@@ -73,6 +73,8 @@ The scan is stored as compressed cubes of 64³ voxels inside shards of 1024³. F
 
 **Get a surface.** Forrest has published [sheets for these blocks](https://dl.ash2txt.org/community-uploads/forrest/volcomp/) in the folders called `max-sheets-20261223`. They were traced on an earlier export of the scans, slightly smaller and mirrored, so their coordinates miss the official volumes. `place_sheet.py` moves a sheet of PHerc. 525 or PHerc. 1592 onto the official scan and writes a tifxyz that Focus accepts. Other blocks need `--from` and `--to`, the two shapes in voxels, and we have not checked them.
 
+Read Forrest's notes on the ink maps of these sheets first, for [PHerc. 525](https://dl.ash2txt.org/community-uploads/forrest/volcomp/PHerc0525/representations/predictions/ink/reader-v5-max-sheets-20261224/README.txt) and [PHerc. 1592](https://dl.ash2txt.org/community-uploads/forrest/volcomp/PHerc1592p/representations/predictions/ink/reader-v5-max-sheets-20261224/README.txt). They document the mirror and say what the maps do and do not show. Focus keeps the left and right of the sheet, so by those notes its images must be flipped left to right to see the papyrus as it is.
+
 ```sh
 python place_sheet.py SHEET PLACED
 PYTHONPATH=.. python focus_app.py PLACED "$CT" --cache CACHE --plan --window X Y W H

@@ -5,7 +5,8 @@
 
 SHEET is one folder of Forrest's max-sheets-20261223 (meta.json, x.tif, y.tif, z.tif). Those sheets were
 traced on an earlier export of the December scans. The official .vcd3d.zarr of the same scan is a little
-larger and mirrored in y, so the published coordinates miss it. With the two shapes in voxels, a node moves to
+larger and mirrored in y, as Forrest's notes on the ink maps document, so the published coordinates miss it.
+With the two shapes in voxels, a node moves to
 
     z * Z2/Z1        (Y2 - 1) - (Y2 - Y1)/2 - y        x * X2/X1
 
